@@ -36,6 +36,13 @@ const DATA := {
 		"cooldown": 12.0,
 		"color": Color(0.45, 1.0, 0.55),
 	},
+	"area_steal": {
+		"name": "Area Steal",
+		"short": "TERRAIN  take ground for 12s",
+		"duration": 12.0,
+		"cooldown": 14.0,
+		"color": Color(0.45, 0.7, 1.0),
+	},
 }
 
 ## The deck Eli brings into battle. Duplicates are allowed.
@@ -44,4 +51,5 @@ const STARTER_DECK := [
 	"cyber_sword", "cyber_sword", "cyber_sword",
 	"machine_gun", "machine_gun",
 	"field_repair", "field_repair",
+	"area_steal", "area_steal",
 ]

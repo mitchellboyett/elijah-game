@@ -2,11 +2,15 @@ extends Fighter
 ## Eli. Moves exactly one panel per button press. Attacks with his buster
 ## (tap = weak shot, hold = charged shot) or his installed weapon (a longsword
 ## for now). Only one of the two can attack at a time. Also plays cards.
+## His loadout (weapon, module, armor) changes his stats and attacks.
 
 const HIT_INVULN := 0.8      # seconds of invulnerability after a hit
 const SWING_SHOW_TIME := 0.15
 
-var installed_weapon := "longsword"   # key into Weapons.DATA
+# ---- Loadout ----
+var installed_weapon := "longsword"                                  # Weapons.DATA
+var module := "fire"                                                 # Modules.DATA ("" = none)
+var armor := ["visor_helmet", "ground_greaves", "carbon_gauntlets"]  # Armor.DATA
 
 var charge := 0.0
 var attack_cooldown := 0.0   # shared by buster and weapon: one attack at a time
@@ -16,10 +20,8 @@ var swing_show := 0.0        # > 0 while the sword swing is drawn
 
 func _ready() -> void:
 	team = Team.PLAYER
-	max_hp = 100
+	max_hp = 100 + int(armor_bonus("max_hp", 0.0))
 	hp = max_hp
-	min_col = Grid.PLAYER_MIN_COL
-	max_col = Grid.PLAYER_MAX_COL
 	body_color = Color(0.3, 0.55, 1.0)
 
 
@@ -53,6 +55,44 @@ func _handle_movement() -> void:
 		move_to(cell + dir)  # one panel per press, never more
 
 
+## Adds up (for "max_hp") or multiplies (for "_mult" stats) a bonus across all armor.
+func armor_bonus(stat: String, base: float) -> float:
+	var value := base
+	for id in armor:
+		var piece: Dictionary = Armor.DATA[id]
+		if piece.has(stat):
+			if stat.ends_with("_mult"):
+				value *= piece[stat]
+			else:
+				value += piece[stat]
+	return value
+
+
+func charge_time() -> float:
+	return Weapons.BUSTER["charge_time"] * armor_bonus("charge_time_mult", 1.0)
+
+
+func swing_speed() -> float:
+	return Weapons.DATA[installed_weapon]["swing_speed"] * armor_bonus("swing_speed_mult", 1.0)
+
+
+## Greaves soften attacks that travel along the ground.
+func modify_incoming_damage(amount: int, kind: String) -> int:
+	if kind == "ground":
+		return maxi(roundi(amount * armor_bonus("ground_damage_mult", 1.0)), 1)
+	return amount
+
+
+## Called by the battle whenever one of Eli's attacks lands. This is where
+## the module adds its effect, so it works for buster, weapon and cards alike.
+func on_dealt_hit(target) -> void:
+	if module == "":
+		return
+	var m: Dictionary = Modules.DATA[module]
+	if m.has("burn_damage"):
+		target.apply_burn(m["burn_damage"], m["burn_tick"], m["burn_duration"])
+
+
 func _can_attack() -> bool:
 	return attack_cooldown <= 0.0 and busy_time <= 0.0
 
@@ -68,7 +108,7 @@ func _handle_buster(delta: float) -> void:
 		charge += delta
 	# Release after a full charge: fire the charged shot.
 	if Input.is_action_just_released("buster"):
-		if charge >= buster["charge_time"] and _can_attack():
+		if charge >= charge_time() and _can_attack():
 			battle.fire_hitscan(self, buster["charged_damage"], Color(0.5, 1, 1))
 			attack_cooldown = buster["fire_rate"]
 		charge = 0.0
@@ -80,8 +120,8 @@ func _handle_weapon() -> void:
 	var weapon: Dictionary = Weapons.DATA[installed_weapon]
 	charge = 0.0   # swinging cancels a buster charge
 	for i in range(1, weapon["reach"] + 1):
-		battle.strike_tile(cell + Vector2i(i, 0), weapon["damage"], team, weapon["color"])
-	attack_cooldown = weapon["swing_speed"]
+		battle.strike_tile(cell + Vector2i(i, 0), weapon["damage"], team, weapon["color"], self)
+	attack_cooldown = swing_speed()
 	busy_time = 0.12
 	swing_show = SWING_SHOW_TIME
 
@@ -103,12 +143,12 @@ func play_card(id: String) -> void:
 	match id:
 		"flask_toss":
 			# Lands 3 panels ahead after a short flight; the target panel blinks first.
-			battle.telegraph_tile(cell + Vector2i(3, 0), card["damage"], team, 0.35, card["color"])
+			battle.telegraph_tile(cell + Vector2i(3, 0), card["damage"], team, 0.35, card["color"], self)
 			busy_time = 0.2
 		"cyber_sword":
 			# Hits the panel in front plus the ones above and below it.
 			for dy in [-1, 0, 1]:
-				battle.strike_tile(cell + Vector2i(1, dy), card["damage"], team, card["color"])
+				battle.strike_tile(cell + Vector2i(1, dy), card["damage"], team, card["color"], self)
 			busy_time = 0.25
 		"machine_gun":
 			busy_time = 0.45
@@ -120,6 +160,12 @@ func play_card(id: String) -> void:
 		"field_repair":
 			heal(card["heal"])
 			battle.spawn_text(position + Vector2(0, -40), "+%d" % card["heal"], card["color"])
+		"area_steal":
+			# Grabs ground: first the neutral columns (the enemy can't enter them),
+			# then the enemy's front column. Wears off after a while.
+			if not battle.steal_area(card["duration"]):
+				battle.spawn_text(position + Vector2(0, -40), "no ground to take", card["color"])
+			busy_time = 0.2
 
 
 func on_hit() -> void:
@@ -137,8 +183,7 @@ func draw_body(col: Color) -> void:
 		var a := 1.0 - swing_show / SWING_SHOW_TIME
 		draw_arc(Vector2(8, -12), reach, -0.9 + a * 0.6, 0.5 + a * 0.6, 16, Color(0.9, 0.95, 1.0, 0.9), 3.0)
 	# Charge ring.
-	var buster: Dictionary = Weapons.BUSTER
 	if charge > 0.15:
-		var ratio := minf(charge / buster["charge_time"], 1.0)
+		var ratio := minf(charge / charge_time(), 1.0)
 		var ring := Color(0.5, 1, 1) if ratio >= 1.0 else Color(1, 1, 1, 0.6)
 		draw_arc(Vector2(0, -12), 17, -PI / 2, -PI / 2 + TAU * ratio, 32, ring, 2.0)

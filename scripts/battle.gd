@@ -61,9 +61,16 @@ var floating_texts: Array = []  # damage numbers etc.
 
 var overlay: Node2D             # draws on top of the fighters
 
+# Who owns each column right now (Grid.Zone). Starts as the normal layout;
+# Area Steal changes it for a while.
+var column_owner: Array = []
+var steals: Array = []          # active steals: {col, original, time, duration}
+
 
 func _ready() -> void:
 	_setup_input()
+	for c in Grid.COLS:
+		column_owner.append(Grid.zone_of(c))
 
 	overlay = Node2D.new()
 	overlay.z_index = 100
@@ -94,6 +101,7 @@ func _process(delta: float) -> void:
 				slot_cooldown[i] -= delta
 				if slot_cooldown[i] <= 0.0:
 					_draw_card(i)
+		_tick_steals(delta)
 	_tick_effects(delta)
 	if Input.is_action_just_pressed("restart"):
 		get_tree().reload_current_scene()
@@ -123,7 +131,93 @@ func fighter_at(cell: Vector2i) -> Fighter:
 	return null
 
 
+## May this fighter stand in this column right now?
+func can_stand(f: Fighter, col: int) -> bool:
+	var zone: int = column_owner[col]
+	if zone == Grid.Zone.NEUTRAL:
+		return f.can_use_neutral
+	if f.team == Fighter.Team.PLAYER:
+		return zone == Grid.Zone.PLAYER
+	return zone == Grid.Zone.ENEMY
+
+
+# ---------------------------------------------------------------- area steal
+
+## Eli takes ground for `duration` seconds:
+##   1. DENY: if an enemy on the board can use the neutral columns, those
+##      columns become Eli's, so the enemy is shut out of them.
+##   2. CLAIM: otherwise, Eli takes the enemy's front column
+##      (the enemy always keeps at least one column).
+## Returns false if there was nothing to take.
+func steal_area(duration: float) -> bool:
+	var targets: Array = []
+	var enemy_uses_neutral := enemies.any(func(e): return e.can_use_neutral)
+	if enemy_uses_neutral:
+		for c in Grid.COLS:
+			if column_owner[c] == Grid.Zone.NEUTRAL:
+				targets.append(c)
+	if targets.is_empty():
+		var enemy_cols: Array = []
+		for c in Grid.COLS:
+			if column_owner[c] == Grid.Zone.ENEMY:
+				enemy_cols.append(c)
+		if enemy_cols.size() > 1:
+			targets.append(enemy_cols.min())
+	if targets.is_empty():
+		return false
+	for c in targets:
+		steals.append({"col": c, "original": column_owner[c], "time": duration, "duration": duration})
+		column_owner[c] = Grid.Zone.PLAYER
+		for y in Grid.ROWS:
+			flashes.append({"cell": Vector2i(c, y), "time": 0.3, "color": Color(0.45, 0.7, 1.0)})
+	_evict_all()
+	return true
+
+
+func _tick_steals(delta: float) -> void:
+	var expired := false
+	for st in steals:
+		st["time"] -= delta
+		if st["time"] <= 0.0:
+			column_owner[st["col"]] = st["original"]
+			expired = true
+	if expired:
+		steals = steals.filter(func(st): return st["time"] > 0.0)
+		_evict_all()
+
+
+## Anyone standing where they're no longer allowed gets pushed to the
+## nearest panel they can use (sideways moves count double, so it prefers
+## staying in the same row).
+func _evict_all() -> void:
+	for f in get_fighters():
+		if f.hp <= 0 or can_stand(f, f.cell.x):
+			continue
+		var best := Vector2i(-1, -1)
+		var best_dist := 9999
+		for x in Grid.COLS:
+			for y in Grid.ROWS:
+				var c := Vector2i(x, y)
+				if f.can_move_to(c):
+					var d: int = absi(x - f.cell.x) * 2 + absi(y - f.cell.y)
+					if d < best_dist:
+						best_dist = d
+						best = c
+		if best.x >= 0:
+			f.move_to(best)
+
+
 # ---------------------------------------------------------------- attacks
+
+## Every hit goes through here, so the attacker's loadout (e.g. the Fire
+## Module) applies no matter which attack landed.
+func deal_hit(target: Fighter, damage: int, source = null, kind: String = "") -> void:
+	if target == null or target.hp <= 0:
+		return
+	target.take_damage(damage, kind)
+	if is_instance_valid(source) and source.has_method("on_dealt_hit") and target.hp > 0:
+		source.on_dealt_hit(target)
+
 
 ## Instant shot down the shooter's row; hits the first opponent in the way.
 func fire_hitscan(shooter: Fighter, damage: int, color: Color) -> void:
@@ -133,7 +227,7 @@ func fire_hitscan(shooter: Fighter, damage: int, color: Color) -> void:
 	while Grid.in_bounds(c):
 		var f := fighter_at(c)
 		if f != null and f.team != shooter.team:
-			f.take_damage(damage)
+			deal_hit(f, damage, shooter)
 			end_pos = f.position
 			break
 		c.x += dir
@@ -146,20 +240,20 @@ func fire_hitscan(shooter: Fighter, damage: int, color: Color) -> void:
 
 
 ## Hits one panel right now.
-func strike_tile(cell: Vector2i, damage: int, team: int, color: Color) -> void:
+func strike_tile(cell: Vector2i, damage: int, team: int, color: Color, source = null) -> void:
 	if not Grid.in_bounds(cell):
 		return
 	flashes.append({"cell": cell, "time": 0.2, "color": color})
 	var f := fighter_at(cell)
 	if f != null and f.team != team:
-		f.take_damage(damage)
+		deal_hit(f, damage, source)
 
 
 ## Marks a panel, then hits it after a delay (a telegraphed attack).
-func telegraph_tile(cell: Vector2i, damage: int, team: int, delay: float, color: Color) -> void:
+func telegraph_tile(cell: Vector2i, damage: int, team: int, delay: float, color: Color, source = null) -> void:
 	if not Grid.in_bounds(cell):
 		return
-	warnings.append({"cell": cell, "time": delay, "damage": damage, "team": team, "color": color})
+	warnings.append({"cell": cell, "time": delay, "damage": damage, "team": team, "color": color, "source": source})
 
 
 ## Launches a projectile from the shooter toward the other side.
@@ -169,6 +263,7 @@ func spawn_shot(shooter: Fighter, damage: int, rows: Array = [], speed: float = 
 	var s = ShotScript.new()
 	s.battle = self
 	s.team = shooter.team
+	s.source = shooter
 	s.damage = damage
 	s.direction = -1 if shooter.team == Fighter.Team.ENEMY else 1
 	s.speed = speed
@@ -235,7 +330,7 @@ func _tick_effects(delta: float) -> void:
 			due.append(w)
 	warnings = warnings.filter(func(w): return w["time"] > 0.0)
 	for w in due:
-		strike_tile(w["cell"], w["damage"], w["team"], w["color"])
+		strike_tile(w["cell"], w["damage"], w["team"], w["color"], w["source"])
 
 	for list in [flashes, beams, floating_texts]:
 		for e in list:
@@ -258,11 +353,19 @@ func _draw() -> void:
 	for x in Grid.COLS:
 		for y in Grid.ROWS:
 			var cell := Vector2i(x, y)
-			var base: Color = ZONE_COLORS[Grid.zone_of(x)]
+			var base: Color = ZONE_COLORS[column_owner[x]]
 			var r := Grid.cell_rect(cell).grow(-2)
 			draw_rect(r, base.darkened(0.45))
 			draw_rect(r.grow(-3), base.darkened(0.15))
 			draw_rect(r, base.lightened(0.25), false, 1.0)
+
+	# Stolen columns: a bar under the board shows how long the steal lasts.
+	var bar_y := Grid.ORIGIN.y + Grid.ROWS * Grid.TILE.y + 3
+	for st in steals:
+		var x0: float = Grid.ORIGIN.x + st["col"] * Grid.TILE.x + 4
+		var w: float = Grid.TILE.x - 8
+		draw_rect(Rect2(x0, bar_y, w, 3), Color(0.2, 0.2, 0.25))
+		draw_rect(Rect2(x0, bar_y, w * st["time"] / st["duration"], 3), Color(0.45, 0.7, 1.0))
 
 	# Telegraphed panels blink before they're hit.
 	for w in warnings:
@@ -289,7 +392,8 @@ func _draw_hud(font: Font, screen: Vector2) -> void:
 	# Installed weapon, and whether Eli can attack right now.
 	var weapon: Dictionary = Weapons.DATA[player.installed_weapon]
 	var ready_col := Color(0.6, 1.0, 0.7) if player.attack_cooldown <= 0.0 else Color(0.55, 0.55, 0.6)
-	draw_string(font, Vector2(0, 19), "Weapon: %s" % weapon["name"], HORIZONTAL_ALIGNMENT_RIGHT, 468, 10, ready_col)
+	var mod_name: String = Modules.DATA[player.module]["name"] if player.module != "" else "no module"
+	draw_string(font, Vector2(0, 19), "%s + %s" % [weapon["name"], mod_name], HORIZONTAL_ALIGNMENT_RIGHT, 468, 10, ready_col)
 
 	# Card hand.
 	for i in HAND_SIZE:
@@ -310,7 +414,12 @@ func _draw_hud(font: Font, screen: Vector2) -> void:
 			draw_string(font, box.position + Vector2(0, 16), "CD %ds" % int(card["cooldown"]), HORIZONTAL_ALIGNMENT_RIGHT, 142, 8, Color(0.6, 0.65, 0.75))
 			draw_string(font, box.position + Vector2(6, 31), card["short"], HORIZONTAL_ALIGNMENT_LEFT, 136, 8, card["color"])
 
-	draw_string(font, Vector2(12, 86), "After you play a card, its slot recharges for that card's cooldown (CD).", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.6, 0.65, 0.75))
+	# Armor worn, with each piece's bonus.
+	var y := 86
+	for id in player.armor:
+		var piece: Dictionary = Armor.DATA[id]
+		draw_string(font, Vector2(12, y), "%s: %s" % [piece["name"], piece["text"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.6, 0.65, 0.75))
+		y += 10
 
 	# Controls.
 	draw_string(font, Vector2(0, screen.y - 10), "Arrows/WASD move   Z buster (hold to charge)   X longsword   1 2 3 cards   R restart", HORIZONTAL_ALIGNMENT_CENTER, screen.x, 8, Color(0.6, 0.65, 0.75))

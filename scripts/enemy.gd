@@ -24,8 +24,7 @@ func _ready() -> void:
 	team = Team.ENEMY
 	max_hp = 150
 	hp = max_hp
-	min_col = 5                    # own side only: columns 5-7
-	max_col = Grid.ENEMY_MAX_COL
+	can_use_neutral = false        # stays on its own side
 	body_color = Color(0.85, 0.35, 0.35)
 
 
@@ -56,7 +55,7 @@ func _process(delta: float) -> void:
 ## Jump to any free panel in range (not necessarily next to the current one).
 func _random_move() -> void:
 	var options := []
-	for x in range(min_col, max_col + 1):
+	for x in Grid.COLS:
 		for y in Grid.ROWS:
 			var c := Vector2i(x, y)
 			if c != cell and can_move_to(c):

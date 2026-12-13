@@ -3,6 +3,7 @@ extends Node2D
 ## fighters from the other team that it touches.
 
 var battle = null
+var source = null            # who fired it
 var team := Fighter.Team.ENEMY
 var damage := 10
 var direction := -1          # -1 = moving left, 1 = moving right
@@ -30,7 +31,7 @@ func _process(delta: float) -> void:
 	for r in rows:
 		var target = battle.fighter_at(Vector2i(col, r))
 		if target != null and target.team != team and not already_hit.has(target):
-			target.take_damage(damage)
+			battle.deal_hit(target, damage, source, "ground")
 			already_hit.append(target)
 			if not pierce:
 				queue_free()
