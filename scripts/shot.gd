@@ -1,0 +1,53 @@
+extends Node2D
+## A projectile that travels along one or more rows and damages
+## fighters from the other team that it touches.
+
+var battle = null
+var team := Fighter.Team.ENEMY
+var damage := 10
+var direction := -1          # -1 = moving left, 1 = moving right
+var speed := 140.0           # pixels per second
+var color := Color(1, 0.5, 0.3)
+var rows: Array = []         # rows it covers; empty = just the row it starts in
+var pierce := false          # true = keeps going after hitting someone
+var already_hit: Array = []
+
+
+func _ready() -> void:
+	if rows.is_empty():
+		rows = [Grid.pos_to_cell(position).y]
+
+
+func _process(delta: float) -> void:
+	if not battle.is_running():
+		queue_free()
+		return
+	position.x += direction * speed * delta
+	var col := Grid.pos_to_cell(position).x
+	if col < 0 or col >= Grid.COLS:
+		queue_free()
+		return
+	for r in rows:
+		var target = battle.fighter_at(Vector2i(col, r))
+		if target != null and target.team != team and not already_hit.has(target):
+			target.take_damage(damage)
+			already_hit.append(target)
+			if not pierce:
+				queue_free()
+				return
+	queue_redraw()
+
+
+func _draw() -> void:
+	if rows.size() <= 1:
+		draw_circle(Vector2(0, -12), 5, color)
+		draw_circle(Vector2(0, -12), 2.5, Color.WHITE)
+		return
+	# A tall wave spanning every row it covers.
+	var top: int = rows.min()
+	var bottom: int = rows.max()
+	var first: int = rows[0]
+	var y0: float = (top - first) * Grid.TILE.y - Grid.TILE.y * 0.5 + 3.0
+	var h: float = (bottom - top + 1) * Grid.TILE.y - 6.0
+	draw_rect(Rect2(-7, y0, 14, h), color)
+	draw_rect(Rect2(-2, y0 + 3, 4, h - 6), Color(1, 0.95, 0.8))
