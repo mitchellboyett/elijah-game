@@ -39,8 +39,9 @@ something more meaningful. Drawback ideas:
 
 Tech cards lean Dooley/Stelle; magic cards lean Mak. Human cards stay straightforward.
 
-### Bazaar ideas that need Mitch's OK (proposals)
-These would need new building blocks, so they aren't allowed until Mitch approves them:
+### Bazaar ideas (Mitch's calls)
+**Approved:** charges, drones, overdrive (halves card cooldowns for a while). **Rejected:** hand-slot adjacency.
+Blocks for the approved ones are in `effect-system.md`.
 - **Hand-slot adjacency:** a card affects the card in the slot next to it (e.g. "when played,
   the card to its right recharges 2s faster"). Translates Dooley's positioning into Eli's 3-slot hand.
 - **Charges:** a card can be played N times before its cooldown starts (Mak's potions).

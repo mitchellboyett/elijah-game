@@ -20,7 +20,7 @@ These are the only statuses content may use. New ones need Mitch's OK.
 | Movement | Pull | Dragged 1+ panels toward the attacker | `pull(n)` |
 | Actions | Stun | Can't move, attack or play cards | `status:stun(s)` |
 | Actions | Disarm | No weapon attacks; can still move and play cards | `status:disarm(s)` |
-| Actions | Silence | Can't play cards; weapons still work | `status:silence(s)` |
+| Actions | Silence | Can't play cards; weapons still work. Enemies don't use cards (unless one is designed to), so Silence mostly targets Eli; use Disarm on enemies | `status:silence(s)` |
 | Actions | Blind | Ranged shots miss; melee still lands | `status:blind(s)` |
 | Actions | Cripple | Weapons attack more slowly | `status:cripple(pct, s)` |
 | Actions | Sleep | Fully disabled until hit; the waking hit deals bonus damage | `status:sleep(s, wake_bonus)` |

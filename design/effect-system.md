@@ -72,12 +72,37 @@ Content rows write effects like this: `block(params) + block(params)`.
 | `every(s)` | On a timer |
 | `while(condition)` | e.g. while HP below 30%, while standing on neutral ground |
 
+## Panel types (terrain)
+`terrain(type, panels, s)` turns panels into one of these for s seconds. **(decided)** = Mitch said yes.
+
+| Panel | Effect on whoever stands there | Status |
+|---|---|---|
+| Normal | Nothing | decided |
+| Cracked | Breaks when a fighter steps off it | decided |
+| Broken | A hole: nobody can stand on it; `break(panels, s)` can restore it after s seconds | decided |
+| Poison | Adds a Poison stack (`status:poison(2, 1s, 3s, 3)`) every second | decided |
+| Ice | Slippery: moving onto it slides you one more panel in the same direction, if that panel is free | decided (slide rule proposed) |
+| Charged | Your weapons deal bonus damage, but you lose a little HP every second | decided (numbers TBD) |
+| Lava | Applies Burn while standing on it | decided |
+| Healing | Regen while standing on it | decided |
+| Holy | Damage taken is reduced while standing on it | proposed |
+| Tar | Slow while standing on it | proposed |
+| Conveyor | Pushes you one panel in a set direction every 2s | proposed |
+| Mirror | Reflects row shots back toward the shooter | proposed |
+
+## Approved mechanics (decided)
+| Block | Meaning |
+|---|---|
+| `charges(n)` | The card can be played n times before its cooldown starts (potion-style) |
+| `summon(drone, stats)` | Summons a drone helper on Eli's side; drones get stronger the more are on the board |
+| `overdrive(s)` | Overdrive state for s seconds: Eli's card cooldowns are halved |
+
+Hand-slot adjacency was **rejected**.
+
 ## Proposed blocks
 Agents add new block ideas here, with the item that needs them. Mitch decides which get built.
 
 | Block | Meaning | Needed by |
 |---|---|---|
 | `steal_panels(panels, s)` | Like `steal_columns`, but claims single panels instead of whole columns (BN PanelGrab-style) | Claim Stake (card) |
-| `crack` rules | Not a new block, but `crack` needs defined behavior. Proposal: a cracked panel breaks when a fighter steps off it | Fault Line (card) |
-| `terrain(poison, ...)` rules | Not a new block; poison terrain needs a defined effect. Proposal: applies `status:poison(2, 1s, 3s, 3)` each second a fighter stands on it | Toxic Spill (card) |
 | `break(panels, s)` duration | Gives `break` an optional duration so panels repair after s seconds | Stage Break (card) |
