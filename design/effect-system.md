@@ -35,11 +35,11 @@ Content rows write effects like this: `block(params) + block(params)`.
 | `damage(n)` [done] | Plain damage |
 | `heal(n)` [done] | Restore HP |
 | `status:burn(dmg / tick / duration)` [done] | Damage over time |
-| `status:<name>(...)` | Other statuses: candidates in `status-effects.md`, waiting on Mitch's keep/cut |
+| `status:<name>(...)` | The 26 decided statuses and their parameters: see `status-effects.md`. Use only those. |
 | `status:armor_break(pct, s)` | Target takes more damage for a while |
 | `shield(n, s)` | Absorbs damage |
 | `invuln(s)` | Ignore all hits |
-| `buff(stat, mult, s)` | Temporary stat change (damage, attack speed, cooldowns) |
+| `buff(stat, mult, s)` | Temporary stat change (damage, attack speed, cooldowns). Haste was cut as a status; check with Mitch before buffing speed. |
 | `cleanse` | Remove bad statuses |
 
 ## 4. Board

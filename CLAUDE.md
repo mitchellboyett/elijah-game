@@ -33,6 +33,9 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
 - **Color never shows rarity.** Rarity = rarity pips: 1-4 small diamonds on the name plate.
   Color symbols never use a diamond shape.
 
+## Status effects
+26 decided statuses (incl. Radiation) in `design/status-effects.md`. Content uses only those.
+
 ## Combat rules (already in the prototype)
 - 8x4 board. Columns 0-2 are Eli's side, 3-4 neutral, 5-7 the enemy side.
 - Each side normally moves within a 5x4 area (its 3 columns + the 2 neutral ones).
