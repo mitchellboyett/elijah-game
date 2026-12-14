@@ -106,3 +106,9 @@ Agents add new block ideas here, with the item that needs them. Mitch decides wh
 |---|---|---|
 | `steal_panels(panels, s)` | Like `steal_columns`, but claims single panels instead of whole columns (BN PanelGrab-style) | Claim Stake (card) |
 | `break(panels, s)` duration | Gives `break` an optional duration so panels repair after s seconds | Stage Break (card) |
+| `rider(weapon:<melee/ranged/any>, next n hits OR s seconds): payload` | Eli's weapon attacks of that type add the payload, for the next n hits or for s seconds. One block covers "next 3 melee hits apply Bleed" and "ranged attacks pierce for 4s" | Whetstone, Tracer Rounds, Heavy Grip, Hexed Rounds, Guard Stance (cards) |
+| `if_loadout(tech/magic >= n): payload` | Payload only happens if Eli has at least n items with that label equipped (armor, module, weapons; max 8) | Arc Conduit (card) |
+| `per_loadout(tech/magic): payload` | Payload happens once per equipped item with that label (e.g. heal 6 per magic item) | Leyline Tap (card) |
+| `chance(pct): payload` | Payload happens only pct% of the time. Mostly for weapons, so status procs stay light | Ember Wand (weapon) |
+| `ignore_shield` | This hit's damage skips the target's shield and goes straight to HP | Mono Edge (weapon) |
+| `pierce(n)` on `hitscan_row` | Lets a hitscan shot continue through n extra targets (like `projectile`'s pierce) | Needle Rifle (weapon) |
