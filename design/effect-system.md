@@ -35,7 +35,7 @@ Content rows write effects like this: `block(params) + block(params)`.
 | `damage(n)` [done] | Plain damage |
 | `heal(n)` [done] | Restore HP |
 | `status:burn(dmg / tick / duration)` [done] | Damage over time |
-| `status:poison`, `status:freeze`, `status:slow`, `status:stun` | Other statuses |
+| `status:<name>(...)` | Other statuses: candidates in `status-effects.md`, waiting on Mitch's keep/cut |
 | `status:armor_break(pct, s)` | Target takes more damage for a while |
 | `shield(n, s)` | Absorbs damage |
 | `invuln(s)` | Ignore all hits |
