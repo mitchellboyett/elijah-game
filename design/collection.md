@@ -81,7 +81,7 @@ associations instead of showing a literal thing (no flame for red, no leaf for g
 - Variants keep the same idea with a bigger effect and a slightly longer cooldown
   (usually +1 to 2 seconds).
 - Not every card has variants; some uncommon/rare/legendary cards stand alone.
-- Open: how many of the 200-250 cards go to each rarity?
+- 330 cards: 150 common, 80 uncommon, 60 rare, 40 legendary. Design rules: `card-design.md`.
 
 ## Showing rarity
 **Decided: rarity pips**, 1 to 4 small diamonds on the item's name plate

@@ -15,6 +15,8 @@ How you work:
 - Rarity should change *how interesting* an item is, not only its numbers:
   common = one clean effect; uncommon = an effect with a condition or twist;
   rare = two effects that combo; legendary = changes how you play.
+- Cards: follow `design/card-design.md` (every card playable all game; every uncommon+ card has a
+  drawback; Bazaar references: Dooley/Stelle for tech, Mak for magic).
 - Cards must each have a **unique effect**: check the existing cards so you don't repeat one
   with new numbers.
 - Weapons: keep a healthy melee/ranged mix inside each family, and give each family a feel:

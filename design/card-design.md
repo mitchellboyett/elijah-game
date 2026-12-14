@@ -1,0 +1,48 @@
+# Card design rules
+
+Read this before designing any card. Decisions from Mitch are marked **(decided)**.
+
+## Targets (decided)
+330 cards: **150 common, 80 uncommon, 60 rare, 40 legendary.**
+Variants (e.g. Stage Break II/III) count as separate cards toward these numbers.
+
+## Every card stays playable all game (decided)
+A common should never become dead weight once rares show up. Ways a lower tier stays worth it:
+- **Shorter cooldown.** Fast, cheap cards fire more often, which matters for anything that triggers
+  "when you play a card" (`on_card_played` modules, armor perks, legendaries).
+- **Fewer strings attached.** Higher tiers carry drawbacks; the common doesn't.
+- **A different job.** A common can set up something a rare pays off.
+
+Example: a player may pick **Stage Break I** (short cooldown) over **Stage Break III** because
+their module heals them every time they play a card.
+
+## Higher rarity = stronger, but always a drawback (decided)
+Uncommon, rare and legendary cards are more powerful or more enticing, and **every one has at
+least one real drawback**. A slightly longer cooldown counts for variants, but legendaries need
+something more meaningful. Drawback ideas:
+- Longer cooldown, or it puts another card slot on cooldown too
+- Costs Eli HP, or applies a status to Eli (Slow, Bleed, Radiation...)
+- Limited **charges** per fight (like a potion)
+- Discards or locks another card in hand
+- Only works in a condition (low HP, standing on neutral ground, enemy statused...)
+- Helps the enemy a little (heals it, cleanses it, gives back a stolen column early)
+
+## Reference games
+| Game | What to borrow |
+|---|---|
+| Mega Man Battle Network | Chip shapes on the grid, Area Steal, panel breaking, simple readable attacks |
+| Slay the Spire | Attack / skill / power roles, setup and payoff, card-economy effects |
+| One Step From Eden | Spells on a grid in real time |
+| **The Bazaar: Dooley** (tech) | A central "core" item that other items upgrade; Friends that grow stronger the more you have; speeding up neighbouring items; positioning matters |
+| **The Bazaar: Stelle** (tech) | Machines and vehicles; mechanics that repair or upgrade other items; a "flying" state that changes how items behave |
+| **The Bazaar: Mak** (magic) | Alchemy: potions with limited uses, poison, regeneration, transforming items |
+
+Tech cards lean Dooley/Stelle; magic cards lean Mak. Human cards stay straightforward.
+
+### Bazaar ideas that need Mitch's OK (proposals)
+These would need new building blocks, so they aren't allowed until Mitch approves them:
+- **Hand-slot adjacency:** a card affects the card in the slot next to it (e.g. "when played,
+  the card to its right recharges 2s faster"). Translates Dooley's positioning into Eli's 3-slot hand.
+- **Charges:** a card can be played N times before its cooldown starts (Mak's potions).
+- **Drones:** summoned helpers that get stronger the more are on the board (Dooley's Friends).
+- **Overdrive state:** a temporary mode that changes what Eli's other cards do (Stelle's flying).
