@@ -52,15 +52,15 @@ and have a faint shimmer on the item card.
 
 ### Color symbols (draft, waiting for Mitch's review)
 Every color has a symbol on the border, so colorblind players (about 1 in 12 men) can tell colors
-apart. Colors aren't elements or themes, so the symbols only hint at each color's common
+apart. Each symbol is centered in its tile. Colors aren't elements or themes, so the symbols only hint at each color's common
 associations instead of showing a literal thing (no flame for red, no leaf for green).
 **No symbol uses a diamond shape**, so none can be mistaken for a rarity pip.
 
 | Color | Symbol | Shape | Association it hints at |
 |---|---|---|---|
 | Red | Surge | Two rising chevrons | Drive, vigor, courage |
-| Orange | Unwind | An open spiral | Creativity, spontaneity |
-| Gold | Keystone | An arch's keystone | Value, prestige |
+| Orange | Unwind | An open, evenly spaced spiral | Creativity, spontaneity |
+| Gold | Crown | A simple three-point crown (deliberately more literal) | Value, prestige |
 | Green | Branch | A fork that keeps branching | Growth, renewal |
 | Teal | Level | A bubble resting on a line | Balance, clarity |
 | Blue | Harbor | Nested arches | Protection, loyalty, distance |
