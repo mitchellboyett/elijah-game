@@ -1,0 +1,2 @@
+id,name,faction,tier,difficulty,hp,columns,movement,attacks,phases,status,notes
+clunk_test,Clunk (test),clunk,regular,any,150,own side only,teleports to a random panel every 1.2-1.8s,after 3 moves: 1s warning then slow 2-row wave (35 dmg; 55 px/s; pierces),,implemented,Prototype test enemy
