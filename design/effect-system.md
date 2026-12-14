@@ -74,3 +74,10 @@ Content rows write effects like this: `block(params) + block(params)`.
 
 ## Proposed blocks
 Agents add new block ideas here, with the item that needs them. Mitch decides which get built.
+
+| Block | Meaning | Needed by |
+|---|---|---|
+| `steal_panels(panels, s)` | Like `steal_columns`, but claims single panels instead of whole columns (BN PanelGrab-style) | Claim Stake (card) |
+| `crack` rules | Not a new block, but `crack` needs defined behavior. Proposal: a cracked panel breaks when a fighter steps off it | Fault Line (card) |
+| `terrain(poison, ...)` rules | Not a new block; poison terrain needs a defined effect. Proposal: applies `status:poison(2, 1s, 3s, 3)` each second a fighter stands on it | Toxic Spill (card) |
+| `break(panels, s)` duration | Gives `break` an optional duration so panels repair after s seconds | Stage Break (card) |
