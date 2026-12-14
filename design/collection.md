@@ -31,37 +31,53 @@ Decisions from Mitch are marked **(decided)**. Everything else is a proposal.
 - On the customization screen the player picks **2 colors: one for tech items, one for magic items**.
   - Tech gear must match the tech color; magic gear must match the magic color.
   - Cards aren't tech or magic. The deck can use cards of either chosen color.
-- **Duplicates:** getting a 2nd copy of an item, or a 3rd copy of a card, in a color you already
-  own lets you change its color for currency:
+- **Duplicates (decided):** getting a 2nd copy of an item, or a 3rd copy of a card, in a color
+  you already own lets you change its color for currency:
 
-| Rarity | Recolor cost |
-|---|---|
-| Common | 100 |
-| Uncommon | 400 (proposed) |
-| Rare | 700 (proposed) |
-| Legendary | 1000 |
+| Rarity | Recolor cost | Gold recolor cost (+50%) |
+|---|---|---|
+| Common | 100 | 150 |
+| Uncommon | 250 | 375 |
+| Rare | 500 | 750 |
+| Legendary | 1000 | 1500 |
 
-Only the common (100) and legendary (1000) costs were given; the middle two are evenly spaced
-proposals.
+### The 10 colors (decided)
+Red, orange, gold, green, teal, blue, violet, pink, white, black.
+
+**Gold is special:** gold items and cards drop a bit less often, cost 50% more to recolor into,
+and have a faint shimmer on the item card.
 
 **Scale:** each item can exist in 10 colors, so there are about 5,350 gear variants
 (535 items x 10), plus 2,000-2,500 card variants.
 
+### Color symbols (draft, waiting for Mitch's review)
+Every color has a symbol on the border, so colorblind players (about 1 in 12 men) can tell colors
+apart. Colors aren't elements or themes, so the symbols only hint at each color's common
+associations instead of showing a literal thing (no flame for red, no leaf for green).
+**No symbol uses a diamond shape**, so none can be mistaken for a rarity pip.
+
+| Color | Symbol | Shape | Association it hints at |
+|---|---|---|---|
+| Red | Surge | Two rising chevrons | Drive, vigor, courage |
+| Orange | Unwind | An open spiral | Creativity, spontaneity |
+| Gold | Keystone | An arch's keystone | Value, prestige |
+| Green | Branch | A fork that keeps branching | Growth, renewal |
+| Teal | Level | A bubble resting on a line | Balance, clarity |
+| Blue | Harbor | Nested arches | Protection, loyalty, distance |
+| Violet | Eclipse | A disc partly hidden | The unseen, mystery |
+| Pink | Bond | Two overlapping rings | Warmth, kindness, connection |
+| White | Blank | An open frame | Truth, silence, empty space |
+| Black | Weight | A solid downward wedge | Gravity, finality, power |
+
 ### Open questions
-- What are the 10 colors? A proposal: red, orange, gold, green, teal, blue, violet, pink,
-  white, black.
 - Can the tech and magic color be the same?
-- Is the reading of the duplicate rule above right?
 - Do starter weapons ever get colors?
 
-### Accessibility
-Ten colors are hard to tell apart for colorblind players (about 1 in 12 men). Give every color
-its own **symbol** (e.g. flame, wave, leaf, bolt) shown on the border, so color is never the
-only signal.
+## Showing rarity
+**Decided: rarity pips**, 1 to 4 small diamonds on the item's name plate
+(common 1, uncommon 2, rare 3, legendary 4).
 
-## Showing rarity without color (proposals)
-Border color now means "which loadout this fits", so rarity has to show some other way.
-These can be combined. My recommendation is **A + B + E**.
+The other options below are parked for later polish.
 
 | # | Idea | How it looks | Notes |
 |---|---|---|---|

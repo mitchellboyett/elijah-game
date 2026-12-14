@@ -28,7 +28,10 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
 - 10 border colors. Armor, modules and tech/magic weapons are labeled `tech` or `magic` and must
   match the color chosen for that side. Human weapons have no color, fit any loadout, and are
   generally weaker. Cards have colors but no tech/magic label.
-- **Color never shows rarity.** Rarity is shown by frame shape, pips, finish, motion and sound.
+- Colors: red, orange, gold, green, teal, blue, violet, pink, white, black. Gold drops less
+  often, costs 50% more to recolor, and shimmers. Each color has a symbol (see collection.md).
+- **Color never shows rarity.** Rarity = rarity pips: 1-4 small diamonds on the name plate.
+  Color symbols never use a diamond shape.
 
 ## Combat rules (already in the prototype)
 - 8x4 board. Columns 0-2 are Eli's side, 3-4 neutral, 5-7 the enemy side.
