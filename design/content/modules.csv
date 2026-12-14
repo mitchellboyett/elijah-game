@@ -1,2 +1,2 @@
-id,name,rarity,trigger,effects,text,flavor,status,notes
-fire,Fire Module,common,on_hit,status:burn(2 dmg / 0.5s / 3s),All attacks burn,,implemented,
+id,name,rarity,affinity,trigger,effects,text,flavor,status,notes
+fire,Fire Module,common,magic,on_hit,status:burn(2 dmg / 0.5s / 3s),All attacks burn,,implemented,affinity is a guess: confirm

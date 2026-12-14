@@ -1,3 +1,3 @@
 id,name,family,type,rarity,damage,attack_speed,pattern,effects,flavor,status,notes
-buster,Buster,tech,ranged,common,2,0.18,hitscan row; hold 1s to charge (20 dmg),,Standard-issue arm cannon.,implemented,Prototype default ranged weapon
-longsword,Longsword,human,melee,common,30,0.7,2 panels ahead,,Long reach; slow swing.,implemented,Prototype default melee weapon
+buster,Buster,default,ranged,common,2,0.18,hitscan row; hold 1s to charge (20 dmg),,Standard-issue arm cannon.,implemented,"Starter ranged weapon: no color, usable with any loadout; replaced by unlocks. Not part of the 180."
+longsword,Longsword,default,melee,common,10,0.7,2 panels ahead,,Long reach; slow swing.,implemented,"Starter melee weapon: no color, usable with any loadout; replaced by unlocks. Not part of the 180."

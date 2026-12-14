@@ -13,10 +13,22 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
 
 ## Run structure
 1. **Loadout screen:** pick and customize Eli: 5 armor pieces, 2 weapons (one ranged, one melee),
-   1 module, and a card deck.
+   1 module, a 20-card deck (max 2 copies of a card), and 2 colors (one for tech gear, one
+   for magic gear).
 2. **Pick a difficulty** (3 tiers).
-3. **15 rounds:** round 10 is a mini boss, round 15 is the final boss.
+3. **15 rounds:** round 10 is a mini boss, round 15 is the final boss. The 15 boards are
+   shared by all difficulties.
 4. Each round's board may roll **board effects** (see `design/board-effects.md`).
+5. **Rewards:** a small chance to unlock gear/cards after each fight, mystery crystals that
+   pay out if they survive the fight, and currency. Details: `design/collection.md`.
+
+## Collection rules (see `design/collection.md`)
+- Starters: Buster (ranged) and Longsword (melee, slow, 10 dmg, 2 panels ahead). No color;
+  replaced by unlocks; not counted in the 180 weapons.
+- 10 border colors. Armor, modules and tech/magic weapons are labeled `tech` or `magic` and must
+  match the color chosen for that side. Human weapons have no color, fit any loadout, and are
+  generally weaker. Cards have colors but no tech/magic label.
+- **Color never shows rarity.** Rarity is shown by frame shape, pips, finish, motion and sound.
 
 ## Combat rules (already in the prototype)
 - 8x4 board. Columns 0-2 are Eli's side, 3-4 neutral, 5-7 the enemy side.
@@ -44,7 +56,8 @@ Rarity counts are **per armor slot** and **per weapon family**.
 |---|---|
 | `scripts/`, `scenes/` | Godot 4.8 game code (GDScript, tabs for indentation) |
 | `design/` | Design docs and content sheets: the source of truth for content |
-| `design/content/*.csv` | One row per item/card/enemy. Agents add rows here before any code is written. |
+| `design/content/*.csv` | One row per item/card/enemy. Agents add rows here before any code is written. Armor and modules have an `affinity` column (tech/magic). |
+| `design/collection.md` | Unlocks, crystals, currency, colors, rarity display |
 | `HOW_IT_WORKS.md` | Beginner-friendly guide to the code. Update it when you add files or systems. |
 | `.claude/agents/` | The project's specialist agents |
 

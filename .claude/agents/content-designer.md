@@ -22,5 +22,9 @@ How you work:
   human = raw damage, speed, reliability.
 - Armor perks relate to their body part (helmet = aim/awareness, breastplate = defense/HP,
   gauntlets = attacks/handling, greaves = footing/ground hits, boots = movement).
+- Every armor piece and module needs an `affinity` (tech or magic) that fits its theme.
+  Weapons: magic/tech families are that affinity; human weapons have none and should be a bit
+  weaker to pay for fitting any loadout. Don't assign border colors: colors are variants of
+  an item, not part of its design.
 - Fill in `name`, `flavor` (one short line, in the world's voice) and every number column.
 - When you finish, reply with a short table of what you added and the budget left.

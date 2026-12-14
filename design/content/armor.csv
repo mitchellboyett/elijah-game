@@ -1,4 +1,4 @@
-id,name,slot,rarity,max_hp,perk_stat,perk_value,perk_text,flavor,status,notes
-visor_helmet,Visor Helmet,helmet,common,10,charge_time_mult,0.75,Buster charges 25% faster,,implemented,
-ground_greaves,Ground Greaves,greaves,common,10,ground_damage_mult,0.7,-30% damage from ground attacks,,implemented,
-carbon_gauntlets,Carbon Gauntlets,gauntlets,common,5,swing_speed_mult,0.8,Weapon swings 20% faster,,implemented,
+id,name,slot,rarity,affinity,max_hp,perk_stat,perk_value,perk_text,flavor,status,notes
+visor_helmet,Visor Helmet,helmet,common,tech,10,charge_time_mult,0.75,Buster charges 25% faster,,implemented,affinity is a guess: confirm
+ground_greaves,Ground Greaves,greaves,common,magic,10,ground_damage_mult,0.7,-30% damage from ground attacks,,implemented,affinity is a guess: confirm
+carbon_gauntlets,Carbon Gauntlets,gauntlets,common,tech,5,swing_speed_mult,0.8,Weapon swings 20% faster,,implemented,affinity is a guess: confirm
