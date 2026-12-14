@@ -1,6 +1,6 @@
-id,name,family,rarity,cooldown,effects,text,flavor,status,notes
-flask_toss,Flask Toss,magic,common,6,lob(3 ahead) + delay(0.35) + damage(40),Lob a flask 3 panels ahead,,implemented,
-cyber_sword,Cyber Sword,tech,common,8,shape(3 tall in front) + damage(60),Slash the 3 panels in front,,implemented,
-machine_gun,Machine Gun,human,common,4,repeat(5 x 0.08s): hitscan row + damage(8),5 rapid shots down your row,,implemented,
-field_repair,Field Repair,tech,common,12,heal(40),Restore 40 HP,,implemented,
-area_steal,Area Steal,terrain,uncommon,14,steal_columns(deny neutral or claim front; 12s),Take ground for 12s,,implemented,
+id,name,family,rarity,line,tier,cooldown,effects,text,flavor,status,notes
+flask_toss,Flask Toss,magic,common,flask_toss,I,6,lob(3 ahead) + delay(0.35) + damage(40),Lob a flask 3 panels ahead,,implemented,
+cyber_sword,Cyber Sword,tech,common,cyber_sword,I,8,shape(3 tall in front) + damage(60),Slash the 3 panels in front,,implemented,
+machine_gun,Machine Gun,human,common,machine_gun,I,4,repeat(5 x 0.08s): hitscan row + damage(8),5 rapid shots down your row,,implemented,
+field_repair,Field Repair,tech,common,field_repair,I,12,heal(40),Restore 40 HP,,implemented,
+area_steal,Area Steal,terrain,uncommon,area_steal,I,14,steal_columns(deny neutral or claim front; 12s),Take ground for 12s,,implemented,

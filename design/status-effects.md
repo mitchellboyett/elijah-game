@@ -28,7 +28,7 @@ These are the only statuses content may use. New ones need Mitch's OK.
 | Damage over time | Burn | Damage every tick; a new hit refreshes it (built) | `status:burn(dmg, tick, s)` |
 | Damage over time | Poison | Weaker ticks that stack | `status:poison(dmg, tick, s, max_stacks)` |
 | Damage over time | Bleed | Takes damage every time it moves | `status:bleed(dmg_per_move, s)` |
-| Damage over time | Radiation | Stacking ticks, weaker and longer than poison. If the target dies while irradiated, it explodes and damages its allies on the 8 panels around it | `status:radiation(dmg, tick, s, max_stacks, blast_dmg)` |
+| Damage over time | Radiation | Stacking ticks, weaker and longer than poison. If the target dies while irradiated, it explodes: damage + Radiation to everyone on the 8 panels around it | `status:radiation(dmg, tick, s, max_stacks, blast_dmg)` |
 | Weakness | Armor Break | Takes more damage from all hits for a while | `status:armor_break(pct, s)` |
 | Weakness | Mark | The next hit deals bonus damage, then it's gone | `status:mark(bonus)` |
 | Weakness | Grievous Wounds | Healing is cut in half | `status:grievous(s)` |
@@ -40,12 +40,14 @@ These are the only statuses content may use. New ones need Mitch's OK.
 | Boost | Stealth | Can't be hit by row shots; area hits still land | `status:stealth(s)` |
 | Boost | Regen | Heals a little every second | `status:regen(hp, tick, s)` |
 
-## Radiation details
+## Radiation details (decided)
 - Stacks like Poison, but each tick does less damage and it lasts longer.
-- If an irradiated fighter dies, it explodes, hitting **its own allies** on the 8 panels around it (Eli's side is safe from his own blasts).
-- A blast can kill another irradiated enemy, which then explodes too: chain reactions are possible on purpose.
+- If an irradiated fighter dies, it explodes, damaging **everyone** on the 8 panels around it,
+  Eli included, and applying Radiation to everyone the blast hits.
+- Blasts can chain: a blast can kill another irradiated fighter, which then explodes too.
 - Like any damage, a blast destroys a mystery crystal on a nearby panel.
-- Open: can enemies irradiate Eli? If so, does Eli explode when he dies (cosmetic only)?
+- Enemies can irradiate Eli. If Eli dies while irradiated, he explodes and the run is over
+  (no extra effect; it's a game over like any other).
 
 ## Cut
 

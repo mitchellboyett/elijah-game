@@ -73,6 +73,16 @@ associations instead of showing a literal thing (no flame for red, no leaf for g
 - Can the tech and magic color be the same?
 - Do starter weapons ever get colors?
 
+## Card rarity and variants (decided)
+- Cards have rarity too: common, uncommon, rare, legendary (shown with the same rarity pips).
+- A common card can have stronger **variants** at higher rarities, named with Roman numerals:
+  e.g. **Stage Break** (common: breaks 3 panels straight ahead for 20s), **Stage Break II**
+  (uncommon: a 2x3 area ahead), **Stage Break III** (rare: a 3x3 area ahead).
+- Variants keep the same idea with a bigger effect and a slightly longer cooldown
+  (usually +1 to 2 seconds).
+- Not every card has variants; some uncommon/rare/legendary cards stand alone.
+- Open: how many of the 200-250 cards go to each rarity?
+
 ## Showing rarity
 **Decided: rarity pips**, 1 to 4 small diamonds on the item's name plate
 (common 1, uncommon 2, rare 3, legendary 4).

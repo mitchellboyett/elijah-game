@@ -52,7 +52,7 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
 | Armor | 275 | 55 each: helmet, breastplate, gauntlets, greaves, boots | 25 | 15 | 10 | 5 |
 | Weapons | 180 | 60 each: magic, tech, human (mix of melee and ranged) | 26 | 16 | 12 | 6 |
 | Modules | 80 | n/a | 40 | 20 | 12 | 8 |
-| Cards | 200-250 | every card has a unique effect | n/a | n/a | n/a | n/a |
+| Cards | 200-250 | every card has a unique effect; commons can have stronger II/III/IV variants | TBD | TBD | TBD | TBD |
 | Enemies | 71 | 25 Clunks, 25 Amalgamites, 12 mini bosses (4 per difficulty), 9 final bosses (3 per difficulty) | | | | |
 
 Rarity counts are **per armor slot** and **per weapon family**.
