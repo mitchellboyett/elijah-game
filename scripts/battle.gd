@@ -146,8 +146,10 @@ func can_stand(f: Fighter, col: int) -> bool:
 ## Eli takes ground for `duration` seconds:
 ##   1. DENY: if an enemy on the board can use the neutral columns, those
 ##      columns become Eli's, so the enemy is shut out of them.
-##   2. CLAIM: otherwise, Eli takes the enemy's front column
-##      (the enemy always keeps at least one column).
+##   2. CLAIM: otherwise, the enemy's front column becomes NEUTRAL ground
+##      (Mitch's rule: claiming grows the neutral zone into the enemy's side;
+##      it never hands enemy panels straight to Eli). The enemy always keeps
+##      at least one column of its own.
 ## Returns false if there was nothing to take.
 func steal_area(duration: float) -> bool:
 	var targets: Array = []
@@ -167,7 +169,11 @@ func steal_area(duration: float) -> bool:
 		return false
 	for c in targets:
 		steals.append({"col": c, "original": column_owner[c], "time": duration, "duration": duration})
-		column_owner[c] = Grid.Zone.PLAYER
+		# Deny: neutral -> Eli's. Claim: enemy -> neutral.
+		if column_owner[c] == Grid.Zone.NEUTRAL:
+			column_owner[c] = Grid.Zone.PLAYER
+		else:
+			column_owner[c] = Grid.Zone.NEUTRAL
 		for y in Grid.ROWS:
 			flashes.append({"cell": Vector2i(c, y), "time": 0.3, "color": Color(0.45, 0.7, 1.0)})
 	_evict_all()

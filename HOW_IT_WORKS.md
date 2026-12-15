@@ -46,4 +46,4 @@ Press **F5** in Godot (or the ▶ Play button) to run it.
 ## Loadout systems
 - **Fire Module:** every hit Eli lands (buster, longsword, cards) sets the target burning: 2 damage every 0.5s for 3s. A new hit resets the timer; burns don't stack.
 - **Armor:** Visor Helmet (+10 HP, buster charges 25% faster), Ground Greaves (+10 HP, 30% less damage from waves and shots along the floor), Carbon Gauntlets (+5 HP, longsword swings 20% faster).
-- **Area Steal card:** if the enemy can use the neutral columns, they become Eli's and the enemy is shut out (deny). Otherwise Eli takes the enemy's front column (claim). Either lasts 12s; a bar under the board shows the time left. Anyone standing where they're no longer allowed gets pushed to the nearest legal panel.
+- **Area Steal card:** if the enemy can use the neutral columns, they become Eli's and the enemy is shut out (deny). Otherwise the enemy's front column becomes neutral ground (claim). Either lasts 12s; a bar under the board shows the time left. Anyone standing where they're no longer allowed gets pushed to the nearest legal panel.

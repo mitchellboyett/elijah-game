@@ -10,7 +10,7 @@ Variants (e.g. Stage Break II/III) count as separate cards toward these numbers.
 A common should never become dead weight once rares show up. Ways a lower tier stays worth it:
 - **Shorter cooldown.** Fast, cheap cards fire more often, which matters for anything that triggers
   "when you play a card" (`on_card_played` modules, armor perks, legendaries).
-- **Fewer strings attached.** Higher tiers carry drawbacks; the common doesn't.
+- **A different feel.** A common is simple and quick to fire; higher tiers are stronger but often slower.
 - **A different job.** A common can set up something a rare pays off.
 
 Example: a player may pick **Stage Break I** (short cooldown) over **Stage Break III** because

@@ -45,7 +45,7 @@ Content rows write effects like this: `block(params) + block(params)`.
 ## 4. Board
 | Block | Meaning |
 |---|---|
-| `steal_columns(...)` [done] | Deny the neutral zone or claim enemy columns for s seconds |
+| `steal_columns(...)` [done] | Deny: neutral columns become Eli's for s seconds. Claim: an enemy column becomes **neutral** for s seconds (claiming never gives enemy panels straight to Eli) |
 | `crack(panels)` / `break(panels)` | Damage panels; broken panels can't be stood on |
 | `terrain(type, panels, s)` | Lava, ice, grass, poison, holy ground... |
 | `obstacle(hp, panel)` | Summon a block that stops shots |
@@ -96,7 +96,7 @@ Content rows write effects like this: `block(params) + block(params)`.
 |---|---|
 | `charges(n)` | The card can be played n times before its cooldown starts (potion-style) |
 | `summon(drone, stats)` | Summons a drone helper on Eli's side; drones get stronger the more are on the board |
-| `overdrive(s)` | Overdrive state for s seconds: Eli's card cooldowns are halved |
+| `overdrive(s)` | Overdrive state for s seconds: cards Eli plays during the window have their cooldown halved (slots already recharging are unaffected). Used by Redline |
 
 Hand-slot adjacency was **rejected**.
 
@@ -105,7 +105,7 @@ Agents add new block ideas here, with the item that needs them. Mitch decides wh
 
 | Block | Meaning | Needed by |
 |---|---|---|
-| `steal_panels(panels, s)` | Like `steal_columns`, but claims single panels instead of whole columns (BN PanelGrab-style) | Claim Stake (card) |
+| `steal_panels(panels, s)` | Like `steal_columns`, but single panels: the claimed enemy panel becomes **neutral** for s seconds | Claim Stake (card) |
 | `break(panels, s)` duration | Gives `break` an optional duration so panels repair after s seconds | Stage Break (card) |
 | `rider(weapon:<melee/ranged/any>, next n hits OR s seconds): payload` | Eli's weapon attacks of that type add the payload, for the next n hits or for s seconds. One block covers "next 3 melee hits apply Bleed" and "ranged attacks pierce for 4s" | Whetstone, Tracer Rounds, Heavy Grip, Hexed Rounds, Guard Stance (cards) |
 | `if_loadout(tech/magic >= n): payload` | Payload only happens if Eli has at least n items with that label equipped (armor, module, weapons; max 8) | Arc Conduit (card) |
@@ -115,16 +115,17 @@ Agents add new block ideas here, with the item that needs them. Mitch decides wh
 | `pierce(n)` on `hitscan_row` | Lets a hitscan shot continue through n extra targets (like `projectile`'s pierce) | Needle Rifle (weapon) |
 | `if_range(n): payload` | Payload only applies to targets hit on the nth panel of the attack (its max range) | Harpoon Pike (card) |
 | `spawn(at)` | The attack starts from a set panel (e.g. 1 ahead of Eli) instead of from Eli | Hush Sigil, Vine Wave (cards) |
+| `damage(n, once per enemy)` | A piercing/traveling attack hits each enemy at most once per cast | Hush Sigil, Vine Wave (cards) |
 | `projectile(..., path: wave, accel)` | Projectile options: `path: wave` weaves up and down the rows in a sine wave as it travels forward; `accel` makes it speed up as it goes | Hush Sigil, Vine Wave (cards) |
 | `trail(max_panels, linger)` | A traveling attack leaves a damaging trail behind it; at most max_panels are active, the oldest segment fades first. Each enemy is hit once per cast | Vine Wave (card) |
 | `copy_last_card(filter)` | Optional filter for `copy_last_card` (e.g. `common only`): replays the most recent card that matches | Echo Chip (card) |
-| Mark rule: direct hits only | `status:mark` is only triggered and consumed by direct hits (weapons, card hits), never by damage-over-time ticks (Burn, Poison, Bleed, Radiation). Suggest making this the global rule | Target Paint (card) |
-| `buff(card_refill_rate, mult, s)` | Card slots that are recharging refill mult times faster for s seconds. Overlaps `overdrive` (see Overclock/Redline notes) | Overclock (card) |
+| Mark rule: direct hits only (decided, global) | `status:mark` is only triggered and consumed by direct hits (weapons, card hits), never by damage-over-time ticks (Burn, Poison, Bleed, Radiation) | All Mark sources (e.g. Target Paint) |
+| `buff(card_refill_rate, mult, s, already_recharging)` | Card slots that are already recharging when this is played refill mult times faster for s seconds; cards played during the window don't benefit (that's `overdrive`'s job) | Overclock (card) |
 | `windup(s, lock_move)` | A weapon attack waits s seconds before hitting; with `lock_move`, Eli can't move during the windup and swing. Not the Root status, so no control immunity afterwards | Sledge (weapon) |
 | `origin(back_edge)` | The shape is anchored to the far edge (column 7) instead of Eli, and the hit comes from behind the enemies, toward Eli (knockback pushes toward Eli) | Dimensional Rip I-III (cards) |
 | `all_enemies` | Target every enemy on the board | Magnets (card) |
-| Pull rules | `pull` stops at obstacles and broken panels, and at the last column the target may stand on (column ownership). Repeated pulls from one card count as one control effect for the post-control immunity rule | Magnets (card) |
-| `pull_over_time(s, step)` (optional) | A smooth version of `repeat(...) + pull(1)` that keeps pulling toward Eli's current panel as he moves | Magnets (card), if Mitch wants it smooth |
+| Pull rules | `pull(n, own_row)` moves the target only along its own row toward Eli's column, never across rows. `pull` stops at obstacles and broken panels, and at the last column the target may stand on (column ownership). Repeated pulls from one card count as one control effect for the post-control immunity rule | Magnets (card) |
+| `pull_over_time(s, step)` (optional) | A smooth version of `repeat(...) + pull(1, own_row)` that keeps pulling along the target's row toward Eli's current column as he moves | Magnets (card), if Mitch wants it smooth |
 | `lock_on(target)` | Pick a target automatically (e.g. nearest enemy) for the rest of the effect | Battery RAM (card) |
 | `charge_to(target, s)` | Eli dashes to the panel in front of the target, may stand on enemy-side panels for s seconds (ignores column ownership), then returns to his starting panel (or the nearest free panel on his side) | Battery RAM (card) |
-| `channel(s): payload` | Eli is locked in place doing the payload for s seconds (can't move or play cards); ends early if the target dies | Battery RAM (card) |
+| `channel(s): payload` | Eli stays in place doing the payload for s seconds (he can still play cards); ends early if the target dies | Battery RAM (card) |
