@@ -1,55 +1,46 @@
 class_name Cards
 extends RefCounted
-## Every battle card, as plain data. Adding a card = adding an entry here
-## (plus its effect in player.gd -> play_card). Later this can move into a
-## spreadsheet or Godot Resource files so you can edit cards without code.
+## Helpers for cards (called "Skills" on screen).
 ##
-## "cooldown" = seconds before the slot you played it from gets a new card.
-## Stronger cards have longer cooldowns.
+## The card data itself now lives in design/content/cards.csv and is loaded by
+## content.gd. Adding a card = adding a row there (status "approved") using the
+## building blocks in design/effect-system.md. No code needed, unless the row
+## uses a block that isn't built yet (see design/pipeline-status.md).
 
-const DATA := {
-	"flask_toss": {
-		"name": "Flask Toss",
-		"short": "MAGIC  40 dmg, lob 3 ahead",
-		"damage": 40,
-		"cooldown": 6.0,
-		"color": Color(0.75, 0.45, 1.0),
-	},
-	"cyber_sword": {
-		"name": "Cyber Sword",
-		"short": "TECH  60 dmg, 3 tiles in front",
-		"damage": 60,
-		"cooldown": 8.0,
-		"color": Color(0.35, 0.9, 1.0),
-	},
-	"machine_gun": {
-		"name": "Machine Gun",
-		"short": "HUMAN  5 shots x 8 dmg",
-		"damage": 8,
-		"cooldown": 4.0,
-		"color": Color(1.0, 0.75, 0.3),
-	},
-	"field_repair": {
-		"name": "Field Repair",
-		"short": "TECH  heal 40 HP",
-		"heal": 40,
-		"cooldown": 12.0,
-		"color": Color(0.45, 1.0, 0.55),
-	},
-	"area_steal": {
-		"name": "Area Steal",
-		"short": "TERRAIN  take ground for 12s",
-		"duration": 12.0,
-		"cooldown": 14.0,
-		"color": Color(0.45, 0.7, 1.0),
-	},
-}
+## The prototype's test deck. Leave it empty to bring ONE copy of every card
+## the game can fully run, so every built card can be tried. Or list card ids
+## (duplicates allowed) to test a specific mix, e.g.:
+##     const TEST_DECK := ["flask_toss", "flask_toss", "hook_chain", "redline"]
+## Unknown or unsupported ids are skipped with a warning.
+const TEST_DECK: Array = []
 
-## The deck Eli brings into battle. Duplicates are allowed.
-const STARTER_DECK := [
-	"flask_toss", "flask_toss", "flask_toss",
-	"cyber_sword", "cyber_sword", "cyber_sword",
-	"machine_gun", "machine_gun",
-	"field_repair", "field_repair",
-	"area_steal", "area_steal",
-]
+
+## A card's data by id (empty Dictionary if there's no such playable card).
+static func get_card(id: String) -> Dictionary:
+	return Content.cards().get(id, {})
+
+
+## Every card id the game can fully run right now.
+static func supported_ids() -> Array:
+	var ids: Array = []
+	var all := Content.cards()
+	for id in all:
+		if all[id]["supported"]:
+			ids.append(id)
+	return ids
+
+
+## The deck Eli brings into the prototype battle (not shuffled yet).
+static func build_test_deck() -> Array:
+	if TEST_DECK.is_empty():
+		return supported_ids()
+	var deck: Array = []
+	for id in TEST_DECK:
+		var card := get_card(id)
+		if card.is_empty():
+			push_warning("Cards.TEST_DECK: no approved card '%s'" % id)
+		elif not card["supported"]:
+			push_warning("Cards.TEST_DECK: '%s' uses blocks that aren't built yet" % id)
+		else:
+			deck.append(id)
+	return deck

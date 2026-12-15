@@ -4,6 +4,10 @@ extends Fighter
 ##   - Slowly teleports to random panels on its OWN side (never the neutral columns).
 ##   - After 3 moves, winds up and launches a slow 2-row sweep across the board.
 ##     It moves slowly but hits hard.
+## Statuses (fighter.gd) change this: Stun/Sleep pause it, Root/Freeze stop its
+## moves, Slow stretches the wait between moves, Ground stops its teleports
+## (it can only shuffle to a neighbouring panel), Disarm cancels its sweep and
+## Blind makes the sweep miss.
 
 const MOVES_BEFORE_SWEEP := 3
 const MOVE_DELAY := Vector2(1.2, 1.8)   # random wait between moves (min, max seconds)
@@ -30,7 +34,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if not battle.is_running():
+	if not battle.is_running() or hp <= 0:
+		return
+	# Stunned or asleep: the whole pattern pauses (its timer stops too).
+	if has_status("stun") or has_status("sleep"):
 		return
 	timer -= delta
 	if timer > 0.0:
@@ -38,26 +45,33 @@ func _process(delta: float) -> void:
 	match state:
 		State.WAIT:
 			if moves_left > 0:
-				_random_move()
+				if can_step():
+					_random_move()
 				moves_left -= 1
-				timer = randf_range(MOVE_DELAY.x, MOVE_DELAY.y)
+				timer = randf_range(MOVE_DELAY.x, MOVE_DELAY.y) * move_delay_mult()
 			else:
 				sweep_rows = _pick_sweep_rows()
 				state = State.WINDUP
 				timer = WINDUP
 		State.WINDUP:
-			battle.spawn_shot(self, SWEEP_DAMAGE, sweep_rows, SWEEP_SPEED, true, Color(1, 0.45, 0.2))
+			# Disarmed: the sweep fizzles. (Blind is handled by spawn_shot: it misses.)
+			if can_attack():
+				battle.spawn_shot(self, SWEEP_DAMAGE, sweep_rows, SWEEP_SPEED, true, Color(1, 0.45, 0.2))
 			state = State.WAIT
 			moves_left = MOVES_BEFORE_SWEEP
 			timer = RECOVER
 
 
 ## Jump to any free panel in range (not necessarily next to the current one).
+## While Grounded it can't teleport, so it only moves to a neighbouring panel.
 func _random_move() -> void:
+	var grounded := has_status("ground")
 	var options := []
 	for x in Grid.COLS:
 		for y in Grid.ROWS:
 			var c := Vector2i(x, y)
+			if grounded and absi(c.x - cell.x) + absi(c.y - cell.y) != 1:
+				continue
 			if c != cell and can_move_to(c):
 				options.append(c)
 	if not options.is_empty():

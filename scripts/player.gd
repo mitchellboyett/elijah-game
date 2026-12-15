@@ -1,21 +1,33 @@
 extends Fighter
-## Eli. Moves exactly one panel per button press. Attacks with his buster
-## (tap = weak shot, hold = charged shot) or his installed weapon (a longsword
-## for now). Only one of the two can attack at a time. Also plays cards.
-## His loadout (weapon, module, armor) changes his stats and attacks.
+## Eli. Moves exactly one panel per button press. Attacks with his ranged
+## weapon (tap = normal shot; hold then release = charged shot, if the weapon
+## has one) or his melee weapon. Only one of the two can attack at a time.
+## Also plays Skills (cards).
+##
+## What each weapon and card actually does comes from the content sheets and
+## runs through the battle's EffectRunner; this file only handles buttons,
+## timers and Eli's loadout.
 
 const HIT_INVULN := 0.8      # seconds of invulnerability after a hit
 const SWING_SHOW_TIME := 0.15
+const CARD_BUSY_TIME := 0.2  # Eli can't act for this long after playing a card
+## Charged panels: weapons attack faster (from Live Wire's review notes).
+const CHARGED_RANGED_RATE := 2.0   # +100% fire rate
+const CHARGED_MELEE_RATE := 1.5    # +50% fire rate
 
 # ---- Loadout ----
-var installed_weapon := "longsword"                                  # Weapons.DATA
+# Weapon ids are rows in design/content/weapons.csv. Try e.g. "needle_rifle",
+# "ember_wand", "hand_crossbow" (ranged) or "pulse_lance", "frost_sickle",
+# "hatchet" (melee). Unsupported or wrong-type ids fall back to the starters.
+var ranged_weapon := "buster"
+var melee_weapon := "longsword"
 var module := "fire"                                                 # Modules.DATA ("" = none)
 var armor := ["visor_helmet", "ground_greaves", "carbon_gauntlets"]  # Armor.DATA
 
 var charge := 0.0
-var attack_cooldown := 0.0   # shared by buster and weapon: one attack at a time
+var attack_cooldown := 0.0   # shared by both weapons: one attack at a time
 var busy_time := 0.0         # while > 0, Eli is mid-action and can't act
-var swing_show := 0.0        # > 0 while the sword swing is drawn
+var swing_show := 0.0        # > 0 while the melee swing is drawn
 
 
 func _ready() -> void:
@@ -23,6 +35,8 @@ func _ready() -> void:
 	max_hp = 100 + int(armor_bonus("max_hp", 0.0))
 	hp = max_hp
 	body_color = Color(0.3, 0.55, 1.0)
+	ranged_weapon = Weapons.pick(ranged_weapon, "ranged")
+	melee_weapon = Weapons.pick(melee_weapon, "melee")
 
 
 func _process(delta: float) -> void:
@@ -34,8 +48,8 @@ func _process(delta: float) -> void:
 	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
 	busy_time = maxf(busy_time - delta, 0.0)
 	_handle_movement()
-	_handle_weapon()
-	_handle_buster(delta)
+	_handle_melee()
+	_handle_ranged(delta)
 	_handle_cards()
 
 
@@ -52,7 +66,7 @@ func _handle_movement() -> void:
 	elif Input.is_action_just_pressed("move_down"):
 		dir = Vector2i.DOWN
 	if dir != Vector2i.ZERO:
-		move_to(cell + dir)  # one panel per press, never more
+		step(dir)  # one panel per press (ice may slide him one more)
 
 
 ## Adds up (for "max_hp") or multiplies (for "_mult" stats) a bonus across all armor.
@@ -68,12 +82,41 @@ func armor_bonus(stat: String, base: float) -> float:
 	return value
 
 
+## How many equipped items are tech or magic (armor, module, both weapons).
+## Starter and human weapons have no affinity, so they never count.
+func count_affinity(affinity: String) -> int:
+	var count := 0
+	for id in armor:
+		if String(Content.armor().get(id, {}).get("affinity", "")) == affinity:
+			count += 1
+	if module != "" and String(Content.modules().get(module, {}).get("affinity", "")) == affinity:
+		count += 1
+	for id in [ranged_weapon, melee_weapon]:
+		if String(Weapons.get_weapon(id).get("family", "")) == affinity:
+			count += 1
+	return count
+
+
+## Seconds to hold the ranged button for a charged shot (helmets can shorten it).
 func charge_time() -> float:
-	return Weapons.BUSTER["charge_time"] * armor_bonus("charge_time_mult", 1.0)
+	return Weapons.get_weapon(ranged_weapon).get("charge_time", 1.0) * armor_bonus("charge_time_mult", 1.0)
 
 
+## Seconds between melee swings (gauntlets can shorten it).
 func swing_speed() -> float:
-	return Weapons.DATA[installed_weapon]["swing_speed"] * armor_bonus("swing_speed_mult", 1.0)
+	# .get() with a fallback, so a missing weapon row can't crash the game.
+	var seconds: float = Weapons.get_weapon(melee_weapon).get("attack_speed", 0.7) * armor_bonus("swing_speed_mult", 1.0)
+	if battle.terrain_at(cell) == "charged":
+		seconds /= CHARGED_MELEE_RATE
+	return seconds * attack_delay_mult()
+
+
+## Seconds between ranged shots.
+func fire_rate() -> float:
+	var seconds: float = Weapons.get_weapon(ranged_weapon).get("attack_speed", 0.2)
+	if battle.terrain_at(cell) == "charged":
+		seconds /= CHARGED_RANGED_RATE
+	return seconds * attack_delay_mult()
 
 
 ## Greaves soften attacks that travel along the ground.
@@ -84,7 +127,7 @@ func modify_incoming_damage(amount: int, kind: String) -> int:
 
 
 ## Called by the battle whenever one of Eli's attacks lands. This is where
-## the module adds its effect, so it works for buster, weapon and cards alike.
+## the module adds its effect, so it works for weapons and cards alike.
 func on_dealt_hit(target) -> void:
 	if module == "":
 		return
@@ -94,78 +137,54 @@ func on_dealt_hit(target) -> void:
 
 
 func _can_attack() -> bool:
-	return attack_cooldown <= 0.0 and busy_time <= 0.0
+	return attack_cooldown <= 0.0 and busy_time <= 0.0 and can_attack()
 
 
-func _handle_buster(delta: float) -> void:
-	var buster: Dictionary = Weapons.BUSTER
-	# Tap: fire a weak shot right away.
+func _handle_ranged(delta: float) -> void:
+	var weapon := Weapons.get_weapon(ranged_weapon)
+	# Empty = weapons.csv didn't load (see the errors in the Output panel).
+	# Do nothing instead of crashing.
+	if weapon.is_empty():
+		return
+	var has_charge: bool = not weapon["charged_steps"].is_empty()
+	# Tap: fire a normal shot right away.
 	if Input.is_action_just_pressed("buster") and _can_attack():
-		battle.fire_hitscan(self, buster["damage"], Color(1, 1, 0.7))
-		attack_cooldown = buster["fire_rate"]
-	# Hold: build up a charge (not while swinging).
-	if Input.is_action_pressed("buster") and swing_show <= 0.0:
+		battle.runner.run_weapon(weapon, self, false)
+		attack_cooldown = fire_rate()
+	# Hold: build up a charge (not while swinging), if this weapon can charge.
+	if has_charge and Input.is_action_pressed("buster") and swing_show <= 0.0:
 		charge += delta
 	# Release after a full charge: fire the charged shot.
 	if Input.is_action_just_released("buster"):
-		if charge >= charge_time() and _can_attack():
-			battle.fire_hitscan(self, buster["charged_damage"], Color(0.5, 1, 1))
-			attack_cooldown = buster["fire_rate"]
+		if has_charge and charge >= charge_time() and _can_attack():
+			battle.runner.run_weapon(weapon, self, true)
+			attack_cooldown = fire_rate()
 		charge = 0.0
 
 
-func _handle_weapon() -> void:
+func _handle_melee() -> void:
 	if not Input.is_action_just_pressed("weapon") or not _can_attack():
 		return
-	var weapon: Dictionary = Weapons.DATA[installed_weapon]
-	charge = 0.0   # swinging cancels a buster charge
-	for i in range(1, weapon["reach"] + 1):
-		battle.strike_tile(cell + Vector2i(i, 0), weapon["damage"], team, weapon["color"], self)
+	var weapon := Weapons.get_weapon(melee_weapon)
+	if weapon.is_empty():
+		return   # weapons.csv didn't load; see the Output panel
+	charge = 0.0   # swinging cancels a charge
+	battle.runner.run_weapon(weapon, self, false)
 	attack_cooldown = swing_speed()
 	busy_time = 0.12
 	swing_show = SWING_SHOW_TIME
 
 
 func _handle_cards() -> void:
-	if busy_time > 0.0:
+	if busy_time > 0.0 or not can_play_cards():
 		return
 	for i in 3:
 		if Input.is_action_just_pressed("card_%d" % (i + 1)):
 			var id: String = battle.take_card(i)
 			if id != "":
-				play_card(id)
+				battle.runner.run_card(Cards.get_card(id), self, i)
+				busy_time = CARD_BUSY_TIME
 			return
-
-
-## What each card does. New cards get a new branch here.
-func play_card(id: String) -> void:
-	var card: Dictionary = Cards.DATA[id]
-	match id:
-		"flask_toss":
-			# Lands 3 panels ahead after a short flight; the target panel blinks first.
-			battle.telegraph_tile(cell + Vector2i(3, 0), card["damage"], team, 0.35, card["color"], self)
-			busy_time = 0.2
-		"cyber_sword":
-			# Hits the panel in front plus the ones above and below it.
-			for dy in [-1, 0, 1]:
-				battle.strike_tile(cell + Vector2i(1, dy), card["damage"], team, card["color"], self)
-			busy_time = 0.25
-		"machine_gun":
-			busy_time = 0.45
-			for i in 5:
-				if not is_inside_tree() or not battle.is_running():
-					return
-				battle.fire_hitscan(self, card["damage"], card["color"])
-				await get_tree().create_timer(0.08).timeout
-		"field_repair":
-			heal(card["heal"])
-			battle.spawn_text(position + Vector2(0, -40), "+%d" % card["heal"], card["color"])
-		"area_steal":
-			# Grabs ground: first the neutral columns (the enemy can't enter them),
-			# then the enemy's front column. Wears off after a while.
-			if not battle.steal_area(card["duration"]):
-				battle.spawn_text(position + Vector2(0, -40), "no ground to take", card["color"])
-			busy_time = 0.2
 
 
 func on_hit() -> void:
@@ -177,9 +196,9 @@ func draw_body(col: Color) -> void:
 	draw_rect(Rect2(-8, -22, 16, 26), col)
 	draw_rect(Rect2(-6, -31, 12, 10), col.lightened(0.25))
 	draw_rect(Rect2(0, -28, 6, 3), Color(0.6, 1.0, 1.0))
-	# Longsword swing: an arc reaching two panels ahead.
+	# Melee swing: an arc as long as the weapon's reach.
 	if swing_show > 0.0:
-		var reach: float = Weapons.DATA[installed_weapon]["reach"] * Grid.TILE.x
+		var reach: float = Weapons.get_weapon(melee_weapon).get("reach", 1) * Grid.TILE.x
 		var a := 1.0 - swing_show / SWING_SHOW_TIME
 		draw_arc(Vector2(8, -12), reach, -0.9 + a * 0.6, 0.5 + a * 0.6, 16, Color(0.9, 0.95, 1.0, 0.9), 3.0)
 	# Charge ring.

@@ -11,6 +11,11 @@ var speed := 140.0           # pixels per second
 var color := Color(1, 0.5, 0.3)
 var rows: Array = []         # rows it covers; empty = just the row it starts in
 var pierce := false          # true = keeps going after hitting someone
+var misses := false          # true = the shooter was Blind: it hits nobody
+## Optional: what happens to whoever it touches. Card and weapon shots use this
+## to run the rest of their effect (damage, statuses...) on the target.
+## If it's empty, the shot just deals `damage`.
+var on_hit: Callable = Callable()
 var already_hit: Array = []
 
 
@@ -28,14 +33,24 @@ func _process(delta: float) -> void:
 	if col < 0 or col >= Grid.COLS:
 		queue_free()
 		return
+	if misses:
+		queue_redraw()
+		return
 	for r in rows:
 		var target = battle.fighter_at(Vector2i(col, r))
-		if target != null and target.team != team and not already_hit.has(target):
+		if target == null or target.team == team or already_hit.has(target):
+			continue
+		# Stealth: row shots pass right through.
+		if target.has_status("stealth"):
+			continue
+		already_hit.append(target)
+		if on_hit.is_valid():
+			on_hit.call(target)
+		else:
 			battle.deal_hit(target, damage, source, "ground")
-			already_hit.append(target)
-			if not pierce:
-				queue_free()
-				return
+		if not pierce:
+			queue_free()
+			return
 	queue_redraw()
 
 
