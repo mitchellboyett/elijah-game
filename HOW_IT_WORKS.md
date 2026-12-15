@@ -61,6 +61,8 @@ and what each unsupported card is waiting for is in `design/pipeline-status.md`.
 | `scripts/modules.gd` | Modules, e.g. the Fire Module that makes every attack burn (not moved to the CSV yet). |
 | `scripts/armor.gd` | Armor pieces: bonus HP plus one perk each (not moved to the CSV yet). |
 | `design/content/*.csv.import` | Tells Godot to keep the CSV files as plain files (see below). |
+| `design/content/scenes.csv` | Enemy placements ("scenes") for every regular round: 10 per round per difficulty. Not read by the game yet. See "Scenes" below. |
+| `tools/generate_scenes.py` | Python script that builds `scenes.csv` and checks it against the rules. Not part of the game (`tools/.gdignore` tells Godot to skip the folder). |
 
 ## Easy things to tweak
 - **Any card or weapon number** (damage, cooldown, range, status length): edit its row in
@@ -98,6 +100,22 @@ read them with `FileAccess` and they're copied into exported builds as they are.
 - When you add a new sheet, give it the same kind of `.csv.import` file (or use the Import tab as above).
 - Belt and braces for exports: in **Project > Export > Resources**, you can also add
   `design/content/*.csv` to **Filters to export non-resource files/folders**.
+
+## Scenes: who stands where in each round
+A **scene** is a preset enemy placement for one regular round, e.g. `clunk_rivet@6,1; amal_bilehopper@5,3`
+means a Rivet Turret on column 6, row 1 and a Bilehopper on column 5, row 3 (columns 0-7 left to right,
+rows 0-3 top to bottom). Each regular round has 10 scenes per difficulty (380 in total); boss rounds have none.
+They live in `design/content/scenes.csv` (status `idea` until Mitch approves them).
+
+`tools/generate_scenes.py` builds that file and checks it. It needs Python 3 (nothing to install):
+- `python tools/generate_scenes.py --check`: checks the current `scenes.csv` against every rule (2-4 enemies,
+  max 2 types in a 4-enemy scene, 2-enemy scenes only early or with two 150+ HP enemies, each enemy only in
+  the rounds and columns `enemies.csv` allows, no duplicates) and prints counts and enemy usage. Run this
+  after editing `scenes.csv` by hand.
+- `python tools/generate_scenes.py`: rebuilds `scenes.csv` from scratch (same result every time).
+  **This overwrites hand edits.** To keep a hand-made scene, add it to `CURATED_SCENES` in the script.
+- The script reads each enemy's rounds and HP from `enemies.csv`, but the columns an enemy may start in
+  are typed into `START_COLUMNS` at the top of the script: update both if an enemy's columns change.
 
 ## Placeholder decisions (change any time)
 - Skills are real-time: after you play one, its slot refills once that card's cooldown runs out.
