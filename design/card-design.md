@@ -55,5 +55,4 @@ Blocks for the approved ones are in `effect-system.md`.
 ## Planned theme: drones (Mitch, decided to explore later)
 Design a set of weapons, armor, modules and skills built around drones. Drones never boost each
 other on their own; boosts come from gear. Mitch's example: an **amulet** that makes drones
-stronger the more are on the board. (There is no amulet slot yet: it could be a module, an armor
-piece, or a new slot. Mitch decides.)
+stronger the more are on the board. Amulets are now an armor slot (decided), so drone-boosting amulets fit naturally.

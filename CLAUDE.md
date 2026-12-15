@@ -17,7 +17,8 @@ internally (`cards.csv`, `cards.gd`); only player-facing text says "Skill".
 The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dialogue) yet.
 
 ## Run structure
-1. **Loadout screen:** pick and customize Eli: 5 armor pieces, 2 weapons (one ranged, one melee),
+1. **Loadout screen:** pick and customize Eli: 5 armor pieces (helmet, breastplate, greaves, boots,
+   amulet; no gauntlets, Eli's arms stay visible), 2 weapons (one ranged, one melee),
    1 module, a 20-card deck (max 2 copies of a card), and 2 colors (one for tech gear, one
    for magic gear).
 2. **Pick a difficulty** (3 tiers). The difficulty sets the run length and healing:
@@ -71,7 +72,7 @@ Every card stays playable all game; rarer cards feel clearly stronger (drawbacks
 ## Content targets (v1)
 | Category | Total | Split | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|---|---|
-| Armor | 275 | 55 each: helmet, breastplate, gauntlets, greaves, boots | 25 | 15 | 10 | 5 |
+| Armor | 275 | 55 each: helmet, breastplate, greaves, boots, amulet | 25 | 15 | 10 | 5 |
 | Weapons | 180 | 60 each: magic, tech, human (mix of melee and ranged) | 26 | 16 | 12 | 6 |
 | Modules | 80 | n/a | 40 | 20 | 12 | 8 |
 | Cards | 330 | unique effects; commons can have stronger II/III/IV variants (see `design/card-design.md`) | 150 | 80 | 60 | 40 |

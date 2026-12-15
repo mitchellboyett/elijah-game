@@ -23,7 +23,8 @@ How you work:
   magic = status effects, area, delayed hits; tech = precision, range, piercing, shields;
   human = raw damage, speed, reliability.
 - Armor perks relate to their body part (helmet = aim/awareness, breastplate = defense/HP,
-  gauntlets = attacks/handling, greaves = footing/ground hits, boots = movement).
+  greaves = footing/ground hits, boots = movement, amulet = charms and power sources: Skills,
+  summons/drones and magic-tech synergy). There are no gauntlets: Eli's arms stay visible.
 - Every armor piece and module needs an `affinity` (tech or magic) that fits its theme.
   Weapons: magic/tech families are that affinity; human weapons have none and should be a bit
   weaker to pay for fitting any loadout. Don't assign border colors: colors are variants of

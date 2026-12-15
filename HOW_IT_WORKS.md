@@ -126,5 +126,5 @@ They live in `design/content/scenes.csv` (status `idea` until Mitch approves the
 
 ## Loadout systems
 - **Fire Module:** every hit Eli lands (weapons, Skills) sets the target burning: 2 damage every 0.5s for 3s. A new hit resets the timer; burns don't stack.
-- **Armor:** Visor Helmet (+10 HP, ranged charge 25% faster), Ground Greaves (+10 HP, 30% less damage from waves and shots along the floor), Carbon Gauntlets (+5 HP, melee swings 20% faster).
+- **Armor:** Visor Helmet (+10 HP, ranged charge 25% faster), Ground Greaves (+10 HP, 30% less damage from waves and shots along the floor), Carbon Amulet (+5 HP, melee swings 20% faster; it was Carbon Gauntlets before the slot became Amulets).
 - **Area Steal Skill:** if the enemy can use the neutral columns, they become Eli's and the enemy is shut out (deny). Otherwise the enemy's front column becomes neutral ground (claim). Either lasts 12s; a bar under the board shows the time left. Anyone standing where they're no longer allowed gets pushed to the nearest legal panel.

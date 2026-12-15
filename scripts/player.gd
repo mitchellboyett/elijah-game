@@ -22,7 +22,7 @@ const CHARGED_MELEE_RATE := 1.5    # +50% fire rate
 var ranged_weapon := "buster"
 var melee_weapon := "longsword"
 var module := "fire"                                                 # Modules.DATA ("" = none)
-var armor := ["visor_helmet", "ground_greaves", "carbon_gauntlets"]  # Armor.DATA
+var armor := ["visor_helmet", "ground_greaves", "carbon_amulet"]  # Armor.DATA
 
 var charge := 0.0
 var attack_cooldown := 0.0   # shared by both weapons: one attack at a time
@@ -102,7 +102,7 @@ func charge_time() -> float:
 	return Weapons.get_weapon(ranged_weapon).get("charge_time", 1.0) * armor_bonus("charge_time_mult", 1.0)
 
 
-## Seconds between melee swings (gauntlets can shorten it).
+## Seconds between melee swings (the amulet can shorten it).
 func swing_speed() -> float:
 	# .get() with a fallback, so a missing weapon row can't crash the game.
 	var seconds: float = Weapons.get_weapon(melee_weapon).get("attack_speed", 0.7) * armor_bonus("swing_speed_mult", 1.0)

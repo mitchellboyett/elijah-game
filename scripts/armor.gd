@@ -4,7 +4,8 @@ extends RefCounted
 ## what that body part does:
 ##   helmet    -> head / aiming:  the buster charges faster
 ##   greaves   -> legs / footing: less damage from attacks along the ground
-##   gauntlets -> hands / grip:   the installed weapon swings faster
+##   amulet    -> worn charm:     the melee weapon swings faster (placeholder perk)
+## (Mitch swapped Gauntlets for Amulets: Eli's arms stay visible in his design.)
 ##
 ## Bonuses are stat modifiers. "_mult" values multiply a base number
 ## (0.75 = 25% less), "max_hp" adds to Eli's HP.
@@ -24,9 +25,9 @@ const DATA := {
 		"max_hp": 10,
 		"ground_damage_mult": 0.7,
 	},
-	"carbon_gauntlets": {
-		"slot": "gauntlets",
-		"name": "Carbon Gauntlets",
+	"carbon_amulet": {
+		"slot": "amulet",
+		"name": "Carbon Amulet",
 		"text": "+5 HP, weapon swings 20% faster",
 		"max_hp": 5,
 		"swing_speed_mult": 0.8,
