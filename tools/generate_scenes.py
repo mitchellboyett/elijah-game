@@ -1304,7 +1304,7 @@ def generate(enemies):
 
 def write_scenes(rows, path):
     with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=SCENE_COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=SCENE_COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
