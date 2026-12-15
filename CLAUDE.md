@@ -87,6 +87,7 @@ Rarity counts are **per armor slot** and **per weapon family**.
 | `design/` | Design docs and content sheets: the source of truth for content |
 | `design/content/*.csv` | One row per item/card/enemy. Agents add rows here before any code is written. Armor and modules have an `affinity` column (tech/magic). |
 | `design/collection.md` | Unlocks, crystals, currency, colors, rarity display |
+| `design/ui-menus.md` | Main menu, loadout (teleporter) and deck edit screens; 5 saved deck slots |
 | `HOW_IT_WORKS.md` | Beginner-friendly guide to the code. Update it when you add files or systems. |
 | `.claude/agents/` | The project's specialist agents |
 
