@@ -82,13 +82,14 @@ Content rows write effects like this: `block(params) + block(params)`.
 | Broken | A hole: nobody can stand on it; `break(panels, s)` can restore it after s seconds | decided |
 | Poison | Adds a Poison stack (`status:poison(2, 1s, 3s, 3)`) every second | decided |
 | Ice | Slippery: moving onto it slides you one more panel in the same direction, if that panel is free | decided (slide rule proposed) |
-| Charged | Your weapons deal bonus damage, but you lose a little HP every second | decided (numbers TBD) |
+| Charged | Your weapons attack faster (ranged +100% fire rate, melee +50%), but you lose 1 HP every second | decided (default values set via Live Wire) |
 | Lava | Applies Burn while standing on it | decided |
 | Healing | Regen while standing on it | decided |
 | Holy | Damage taken is reduced while standing on it | proposed |
 | Tar | Slow while standing on it | proposed |
 | Conveyor | Pushes you one panel in a set direction every 2s | proposed |
 | Mirror | Reflects row shots back toward the shooter | proposed |
+| Irradiated | Adds a Radiation stack (`status:radiation(2, 1s, 10s, 3, 30)`) every second | proposed (needed by Isotope Vial) |
 
 ## Approved mechanics (decided)
 | Block | Meaning |
@@ -112,3 +113,18 @@ Agents add new block ideas here, with the item that needs them. Mitch decides wh
 | `chance(pct): payload` | Payload happens only pct% of the time. Mostly for weapons, so status procs stay light | Ember Wand (weapon) |
 | `ignore_shield` | This hit's damage skips the target's shield and goes straight to HP | Mono Edge (weapon) |
 | `pierce(n)` on `hitscan_row` | Lets a hitscan shot continue through n extra targets (like `projectile`'s pierce) | Needle Rifle (weapon) |
+| `if_range(n): payload` | Payload only applies to targets hit on the nth panel of the attack (its max range) | Harpoon Pike (card) |
+| `spawn(at)` | The attack starts from a set panel (e.g. 1 ahead of Eli) instead of from Eli | Hush Sigil, Vine Wave (cards) |
+| `projectile(..., path: wave, accel)` | Projectile options: `path: wave` weaves up and down the rows in a sine wave as it travels forward; `accel` makes it speed up as it goes | Hush Sigil, Vine Wave (cards) |
+| `trail(max_panels, linger)` | A traveling attack leaves a damaging trail behind it; at most max_panels are active, the oldest segment fades first. Each enemy is hit once per cast | Vine Wave (card) |
+| `copy_last_card(filter)` | Optional filter for `copy_last_card` (e.g. `common only`): replays the most recent card that matches | Echo Chip (card) |
+| Mark rule: direct hits only | `status:mark` is only triggered and consumed by direct hits (weapons, card hits), never by damage-over-time ticks (Burn, Poison, Bleed, Radiation). Suggest making this the global rule | Target Paint (card) |
+| `buff(card_refill_rate, mult, s)` | Card slots that are recharging refill mult times faster for s seconds. Overlaps `overdrive` (see Overclock/Redline notes) | Overclock (card) |
+| `windup(s, lock_move)` | A weapon attack waits s seconds before hitting; with `lock_move`, Eli can't move during the windup and swing. Not the Root status, so no control immunity afterwards | Sledge (weapon) |
+| `origin(back_edge)` | The shape is anchored to the far edge (column 7) instead of Eli, and the hit comes from behind the enemies, toward Eli (knockback pushes toward Eli) | Dimensional Rip I-III (cards) |
+| `all_enemies` | Target every enemy on the board | Magnets (card) |
+| Pull rules | `pull` stops at obstacles and broken panels, and at the last column the target may stand on (column ownership). Repeated pulls from one card count as one control effect for the post-control immunity rule | Magnets (card) |
+| `pull_over_time(s, step)` (optional) | A smooth version of `repeat(...) + pull(1)` that keeps pulling toward Eli's current panel as he moves | Magnets (card), if Mitch wants it smooth |
+| `lock_on(target)` | Pick a target automatically (e.g. nearest enemy) for the rest of the effect | Battery RAM (card) |
+| `charge_to(target, s)` | Eli dashes to the panel in front of the target, may stand on enemy-side panels for s seconds (ignores column ownership), then returns to his starting panel (or the nearest free panel on his side) | Battery RAM (card) |
+| `channel(s): payload` | Eli is locked in place doing the payload for s seconds (can't move or play cards); ends early if the target dies | Battery RAM (card) |
