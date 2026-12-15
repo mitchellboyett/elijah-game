@@ -33,6 +33,6 @@ Effects can be limited to certain stages or difficulties.
 | Strong | 1 | 2 | 5 |
 
 ## Open questions
-- Should boss rounds (10 and 15) roll effects, use fixed ones, or have none?
+- Should boss rounds (mini and final bosses) roll effects, use fixed ones, or have none?
 - Should some effects help Eli, not just hurt him?
 - Should the player see the board's effects before the round starts?

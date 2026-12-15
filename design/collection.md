@@ -20,7 +20,8 @@ Decisions from Mitch are marked **(decided)**. Everything else is a proposal.
    final bosses.
 
 ## Stages (decided)
-15 boards in total, shared by all three difficulties (one per round).
+Runs are 10 / 15 / 20 rounds (Easy / Normal / Hard). Each round's board is drawn at random from
+one shared pool, with no repeats inside a run, so the pool needs at least 20 boards.
 
 ## Card deck (decided)
 - 20 cards per deck, built on the customization screen.

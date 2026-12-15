@@ -6,7 +6,7 @@
 | 1 | **Combat core** (done) | 8x4 board, movement, buster + longsword, cards with cooldowns, Fire Module, armor, Area Steal, test Clunk |
 | 2 | **Data pipeline** | Content loads from `design/content/*.csv`; cards/items run on the effect building blocks; no hard-coded items |
 | 3 | **Loadout screen** | Pick 5 armor pieces, a ranged + a melee weapon, a module and a deck; customize Eli |
-| 4 | **Run loop** | Pick difficulty, 15 rounds, mini boss at 10, boss at 15, rewards between rounds, win/lose, board effects |
+| 4 | **Run loop** | Pick difficulty; 10/15/20 rounds (Easy/Normal/Hard); mini boss halfway (Hard: 2), final boss last; random boards from a pool; 10% heal between rounds on Easy/Normal; rewards between rounds, win/lose, board effects |
 | 5 | **Enemy roster** | 25 Clunks, 25 Amalgamites, 12 mini bosses, 9 final bosses |
 | 6 | **Content fill** | 275 armor, 180 weapons, 80 modules, 200-250 cards |
 | 7 | **Progression and balance** | Unlocks between runs, drop rates, tuning |
@@ -27,7 +27,7 @@ it's mostly plumbing, and testing it is quick when you're back.
 
 ### Week 2: enemies and runs
 1. `encounter-designer`: 10 Clunks, 10 Amalgamites, 1 mini boss and 1 final boss per difficulty.
-2. Stage themes for the 15 rounds, plus a first list of board effects.
+2. Stage themes for the board pool (20+ boards), plus a first list of board effects.
 3. `balance-analyst`: check batch 1 and turn the board-effect tables into final weights.
 4. Review and approve: mark the rows you like as `approved`.
 

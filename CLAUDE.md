@@ -20,12 +20,20 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
 1. **Loadout screen:** pick and customize Eli: 5 armor pieces, 2 weapons (one ranged, one melee),
    1 module, a 20-card deck (max 2 copies of a card), and 2 colors (one for tech gear, one
    for magic gear).
-2. **Pick a difficulty** (3 tiers).
-3. **15 rounds:** round 10 is a mini boss, round 15 is the final boss. Regular rounds have
+2. **Pick a difficulty** (3 tiers). The difficulty sets the run length and healing:
+
+   | Difficulty | Rounds | Mini boss | Final boss | Healing between rounds |
+   |---|---|---|---|---|
+   | Easy | 10 | round 5 | round 10 | 10% of max HP |
+   | Normal | 15 | round 8 | round 15 | 10% of max HP |
+   | Hard | 20 | rounds 7 and 14 | round 20 | none |
+
+   Mini boss rounds are "halfway" (Hard has two, at the thirds); exact rounds are Claude's pick.
+3. **Rounds:** regular rounds have
    2-4 enemies (3 is the sweet spot). 4 enemies = at most 2 different types. 2 enemies only early
    in the run or when both are stronger enemies. Boss rounds have 1-3 fighters in total (the boss
-   plus any helpers). The 15 boards are
-   shared by all difficulties.
+   plus any helpers). Each round's board is **drawn at random from a shared pool** (no repeats
+   within a run; the pool needs at least 20 boards so Hard never repeats).
 4. Each round's board may roll **board effects** (see `design/board-effects.md`).
 5. **Rewards:** a small chance to unlock gear/cards after each fight, mystery crystals that
    pay out if they survive the fight, and currency. Details: `design/collection.md`.
