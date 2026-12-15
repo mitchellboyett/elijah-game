@@ -129,3 +129,11 @@ Agents add new block ideas here, with the item that needs them. Mitch decides wh
 | `lock_on(target)` | Pick a target automatically (e.g. nearest enemy) for the rest of the effect | Battery RAM (card) |
 | `charge_to(target, s)` | Eli dashes to the panel in front of the target, may stand on enemy-side panels for s seconds (ignores column ownership), then returns to his starting panel (or the nearest free panel on his side) | Battery RAM (card) |
 | `channel(s): payload` | Eli stays in place doing the payload for s seconds (he can still play cards); ends early if the target dies | Battery RAM (card) |
+| Enemy movement patterns | A small reusable set so enemies stay data: `teleport_random`, `step(diagonals yes/no)`, `hop(1-2)`, `loop(path)`, `rail(column)`, `track_row(eli or ally)`, `burrow(prefer: neutral)`, `drift_diagonal`; each with an interval range and a tell time | All 20 enemy ideas (enemies.csv) |
+| Targeting by `at=`: `at=eli`, `at=crystal`, `ally_lowest_hp` | Lets an enemy aim a shape/area/column at Eli's current panel, a mystery crystal, or its weakest ally (`area(radius, at)` already has `at`; extend it to `shape` and `column`) | Stamper, Gantry, Chiller, Isotope Hauler, Gloam, Lullmoth, Glintcrow, Aegis Warden |
+| `panels(type)` | Every panel of a terrain type, e.g. all Charged panels | Sparkplug (enemy) |
+| `dash` / `charge_to` for enemies | Today `dash` moves Eli; let an enemy dash along its row to a set column (stopping at the first fighter or obstacle) | Ramjack, Snapjaw (enemies) |
+| `summon` for enemies + `on_death` trigger | Enemies summon minions on their own side; `on_death` runs a payload when the fighter dies | Grubsack, Hydraling (enemies) |
+| `delay(s, interruptible)` | Any hit on the user during the windup cancels the attack | Glintcrow (enemy) |
+| Enemy-side `steal_columns` + `until(obstacle destroyed)` | An enemy denies the neutral columns to Eli; the steal ends early if its linked obstacle dies. Needs a rule for overlapping steals (enemy deny vs. Eli's active claim) | Picket (enemy) |
+| Immunity to a status/terrain | e.g. immune to Lava and Burn | Cinder Salamander (enemy) |
