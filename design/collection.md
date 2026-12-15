@@ -12,7 +12,9 @@ Decisions from Mitch are marked **(decided)**. Everything else is a proposal.
 1. **After each fight:** a low, fixed chance to unlock a piece of gear or a card. The chance
    grows with the round number and the difficulty.
 2. **Mystery crystals:** sometimes a crystal spawns on the board during a fight. It breaks after
-   **3 hits in total**, from Eli or enemies (Berserk enemies can hit it too). If it survives
+   **3 hits in total**, from Eli or enemies (Berserk enemies can hit it too). Lingering damage
+   counts: each tick of poison, lava, burn and similar terrain or effects is a hit. No enemy
+   targets crystals on purpose (decided). If it survives
    until Eli wins, he gets its gear or card.
 3. **Currency:** can drop after fights, and is always awarded for beating mini bosses and
    final bosses.

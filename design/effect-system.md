@@ -5,7 +5,8 @@ perk is written as a combination of these blocks, so the game only needs to know
 block once. Example: **Flask Toss** = `lob(3 ahead)` + `delay(0.35s)` + `damage(40)`.
 
 Content rows write effects like this: `block(params) + block(params)`.
-`[done]` = already works in the prototype.
+`[done]` = already works in the prototype. The game now reads these from the CSVs; the current list
+of built blocks (and which cards wait on which block) is in `pipeline-status.md`.
 
 ## 1. Where it hits (shape)
 | Block | Meaning |
@@ -135,5 +136,5 @@ Agents add new block ideas here, with the item that needs them. Mitch decides wh
 | `dash` / `charge_to` for enemies | Today `dash` moves Eli; let an enemy dash along its row to a set column (stopping at the first fighter or obstacle) | Ramjack, Snapjaw (enemies) |
 | `summon` for enemies + `on_death` trigger | Enemies summon minions on their own side; `on_death` runs a payload when the fighter dies | Grubsack, Hydraling (enemies) |
 | `delay(s, interruptible)` | Any hit on the user during the windup cancels the attack | Glintcrow (enemy) |
-| Enemy-side `steal_columns` + `until(obstacle destroyed)` | An enemy denies the neutral columns to Eli; the steal ends early if its linked obstacle dies. Needs a rule for overlapping steals (enemy deny vs. Eli's active claim) | Picket (enemy) |
+| Enemy-side `steal_columns` + `until(obstacle destroyed)` | An enemy denies the neutral columns to Eli; the steal ends early if its linked obstacle dies. Overlap rule (decided): an enemy steal also cancels Eli's active claims on that enemy's columns for its duration | Picket (enemy) |
 | Immunity to a status/terrain | e.g. immune to Lava and Burn | Cinder Salamander (enemy) |

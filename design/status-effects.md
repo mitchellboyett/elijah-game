@@ -24,7 +24,7 @@ These are the only statuses content may use. New ones need Mitch's OK.
 | Actions | Silence | Can't play cards; weapons still work. Enemies don't use cards (unless one is designed to), so Silence mostly targets Eli; use Disarm on enemies | `status:silence(s)` |
 | Actions | Blind | Ranged shots miss; melee still lands | `status:blind(s)` |
 | Actions | Cripple | Weapons attack more slowly | `status:cripple(pct, s)` |
-| Actions | Sleep | Fully disabled until hit; the waking hit deals bonus damage | `status:sleep(s, wake_bonus)` |
+| Actions | Sleep | Fully disabled until hit (max 2s, decided); the waking hit deals bonus damage | `status:sleep(s, wake_bonus)` |
 | Actions | Berserk | Attacks anything nearby, its allies and mystery crystals included | `status:berserk(s)` |
 | Damage over time | Burn | Damage every tick; a new hit refreshes it (built) | `status:burn(dmg, tick, s)` |
 | Damage over time | Poison | Weaker ticks that stack | `status:poison(dmg, tick, s, max_stacks)` |
@@ -33,7 +33,7 @@ These are the only statuses content may use. New ones need Mitch's OK.
 | Weakness | Armor Break | Takes more damage from all hits for a while | `status:armor_break(pct, s)` |
 | Weakness | Mark | The next direct hit deals bonus damage, then it's gone. Damage-over-time ticks (Burn, Poison, Bleed, Radiation) never trigger or use up a Mark | `status:mark(bonus)` |
 | Weakness | Grievous Wounds | Healing is cut in half | `status:grievous(s)` |
-| Weakness | Freeze | Rooted in ice; a heavy hit shatters it for bonus damage | `status:freeze(s, shatter_dmg)` |
+| Weakness | Freeze | Rooted in ice; a **heavy hit** shatters it for bonus damage. Heavy hit (decided) = any melee attack on a frozen target; works both ways (Eli's melee on frozen enemies, enemy melee on a frozen Eli) | `status:freeze(s, shatter_dmg)` |
 | Boost | Shield | Absorbs damage before HP | `shield(n, s)` |
 | Boost | Invulnerable | Ignores all hits (short) | `invuln(s)` |
 | Boost | Unstoppable | Immune to control effects | `status:unstoppable(s)` |
