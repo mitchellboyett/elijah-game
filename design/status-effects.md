@@ -4,7 +4,8 @@ Mitch picked these from a League of Legends-inspired list, plus **Radiation** (h
 These are the only statuses content may use. New ones need Mitch's OK.
 
 ## Ground rules (proposed)
-- Control effects stay short (0.5 to 2 seconds).
+- Control effects stay short (0.5 to 2 seconds), with deliberate exceptions on specific cards
+  (e.g. Flashbang's 3s Blind, Battery RAM's 3s Root).
 - After a control effect ends, the target gets a brief immunity, so nothing can be stun-locked.
 - Bosses take reduced control (shorter durations).
 - Every status shows an icon over the fighter, so it's always readable.
@@ -30,7 +31,7 @@ These are the only statuses content may use. New ones need Mitch's OK.
 | Damage over time | Bleed | Takes damage every time it moves | `status:bleed(dmg_per_move, s)` |
 | Damage over time | Radiation | Stacking ticks, weaker and longer than poison. If the target dies while irradiated, it explodes: damage + Radiation to everyone on the 8 panels around it | `status:radiation(dmg, tick, s, max_stacks, blast_dmg)` |
 | Weakness | Armor Break | Takes more damage from all hits for a while | `status:armor_break(pct, s)` |
-| Weakness | Mark | The next hit deals bonus damage, then it's gone | `status:mark(bonus)` |
+| Weakness | Mark | The next direct hit deals bonus damage, then it's gone. Damage-over-time ticks (Burn, Poison, Bleed, Radiation) never trigger or use up a Mark | `status:mark(bonus)` |
 | Weakness | Grievous Wounds | Healing is cut in half | `status:grievous(s)` |
 | Weakness | Freeze | Rooted in ice; a heavy hit shatters it for bonus damage | `status:freeze(s, shatter_dmg)` |
 | Boost | Shield | Absorbs damage before HP | `shield(n, s)` |

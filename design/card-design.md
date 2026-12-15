@@ -16,10 +16,14 @@ A common should never become dead weight once rares show up. Ways a lower tier s
 Example: a player may pick **Stage Break I** (short cooldown) over **Stage Break III** because
 their module heals them every time they play a card.
 
-## Higher rarity = stronger, but always a drawback (decided)
-Uncommon, rare and legendary cards are more powerful or more enticing, and **every one has at
-least one real drawback**. A slightly longer cooldown counts for variants, but legendaries need
-something more meaningful. Drawback ideas:
+## Higher rarity = clearly stronger (decided, updated)
+Rarer cards are harder to get and **should feel more powerful**. Players should never skip a rare
+card because of its drawback. Drawbacks are **optional and light**: some cards have one for
+flavor or interesting decisions, but most variants are simply better (more damage, bigger area,
+longer effect, or a slightly shorter cooldown). A variant's cooldown stays the same as its base
+or goes up by at most 1 second when its effect is clearly bigger.
+Commons stay viable through short cooldowns, simplicity and synergies, not by matching rares in power.
+Light drawback ideas (use sparingly):
 - Longer cooldown, or it puts another card slot on cooldown too
 - Costs Eli HP, or applies a status to Eli (Slow, Bleed, Radiation...)
 - Limited **charges** per fight (like a potion)

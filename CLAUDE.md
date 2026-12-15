@@ -34,7 +34,7 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
   Color symbols never use a diamond shape.
 
 ## Cards
-Every card stays playable all game; every uncommon+ card has a drawback. Rules and references: `design/card-design.md`.
+Every card stays playable all game; rarer cards feel clearly stronger (drawbacks optional and light). Rules and references: `design/card-design.md`.
 
 ## Status effects
 26 decided statuses (incl. Radiation) in `design/status-effects.md`. Content uses only those.
@@ -48,6 +48,9 @@ Every card stays playable all game; every uncommon+ card has a drawback. Rules a
 - Cards are played mid-battle from a hand of 3. Each card has its own cooldown,
   set by its strength. A played card's slot refills after that cooldown.
 - Column ownership can change mid-battle (e.g. Area Steal).
+- **Real-time** (decided): no pause to pick cards.
+- **Claiming** (decided): claiming enemy panels doesn't make them Eli's; it turns them **neutral**,
+  growing the neutral zone into the enemy's side. Neutral panels can be cracked.
 
 ## Content targets (v1)
 | Category | Total | Split | Common | Uncommon | Rare | Legendary |
