@@ -24,4 +24,9 @@ Facts below come from Mitch. Anything an agent proposes goes under **Proposals**
 (none right now)
 
 ## Proposals
-(none yet)
+- **The Repossessor** (mini boss, `enemies.csv`): Eli's cybernetics were saved "on credit". Since he
+  broke off his servitude, the Cybytes send a collections mech to take back what he owes.
+- **Facsimile** (final boss, `enemies.csv`): someone tried to recreate Eli's accident on purpose,
+  grafting Clunk hardware to Amalgamite flesh with a flask like the one spilled on him. Each faction
+  blames the other (deception theme). It is drawn in Eli's own two loadout colors. Open: who really
+  built it, or does it stay a mystery?
