@@ -1,12 +1,17 @@
-# Elijah (working title): project brief
+# ELI: Cybernetic Sorcerer (working title): project brief
 
 Read this before working on the project. It is the shared context for every agent.
 
 ## The game
 A Mega Man Battle Network-style battler set in 2100, where cybernetics meet magic.
 Hero: Elijah "Eli", 18, who wields both tech and magic after an accident.
-Factions (names TBD): a magic faction ("Nonaturalites", rejects = **Amalgamites**) and a
-tech faction ("Techites", rejects = **Clunks**).
+Factions: the magic faction **Wixies** (rejects = **Amalgamites**) and the tech faction
+**Cybytes** (rejects = **Clunks**). Eli fights **in person** (no cyber world): the loadout screen is
+a teleporter pad; starting a run teleports him onto board 1, and after each round he teleports
+to the next board.
+
+**Naming (decided):** players see cards as **Skills**. Code, CSV files and docs still say "card"
+internally (`cards.csv`, `cards.gd`); only player-facing text says "Skill".
 
 **First release is a roguelike**, focused on collectibles, combat and roguelike progression.
 The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dialogue) yet.

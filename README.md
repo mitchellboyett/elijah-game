@@ -1,4 +1,4 @@
-# Elijah (working title)
+# ELI: Cybernetic Sorcerer (working title)
 
 A Battle Network-style tactical RPG set in 2100, where cybernetics meet magic.
 Built in Godot 4.8.

@@ -66,7 +66,7 @@ associations instead of showing a literal thing (no flame for red, no leaf for g
 | Blue | Harbor | Nested arches | Protection, loyalty, distance |
 | Violet | Eclipse | A disc partly hidden | The unseen, mystery |
 | Pink | Bond | Two overlapping rings | Warmth, kindness, connection |
-| White | Blank | An open frame | Truth, silence, empty space |
+| White | Blank | A square frame broken at the middle of all 4 sides (4 matching corners) | Truth, silence, empty space |
 | Black | Weight | A solid downward wedge | Gravity, finality, power |
 
 ### Open questions
