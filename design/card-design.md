@@ -49,5 +49,11 @@ Blocks for the approved ones are in `effect-system.md`.
 - **Hand-slot adjacency:** a card affects the card in the slot next to it (e.g. "when played,
   the card to its right recharges 2s faster"). Translates Dooley's positioning into Eli's 3-slot hand.
 - **Charges:** a card can be played N times before its cooldown starts (Mak's potions).
-- **Drones:** summoned helpers that get stronger the more are on the board (Dooley's Friends).
+- **Drones:** summoned helpers (Dooley's Friends). Extra drones do **not** make the others stronger (decided). Gear can boost drones instead; see the drone theme below.
 - **Overdrive state:** a temporary mode that changes what Eli's other cards do (Stelle's flying).
+
+## Planned theme: drones (Mitch, decided to explore later)
+Design a set of weapons, armor, modules and skills built around drones. Drones never boost each
+other on their own; boosts come from gear. Mitch's example: an **amulet** that makes drones
+stronger the more are on the board. (There is no amulet slot yet: it could be a module, an armor
+piece, or a new slot. Mitch decides.)

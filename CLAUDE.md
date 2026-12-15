@@ -5,7 +5,7 @@ Read this before working on the project. It is the shared context for every agen
 ## The game
 A Mega Man Battle Network-style battler set in 2100, where cybernetics meet magic.
 Hero: Elijah "Eli", 18, who wields both tech and magic after an accident.
-Factions: the magic faction **Wixies** (rejects = **Amalgamites**) and the tech faction
+Factions: the magic faction **Wixers** (rejects = **Amalgamites**) and the tech faction
 **Cybytes** (rejects = **Clunks**). Eli fights **in person** (no cyber world): the loadout screen is
 a teleporter pad; starting a run teleports him onto board 1, and after each round he teleports
 to the next board.

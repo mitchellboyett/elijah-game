@@ -95,7 +95,7 @@ Content rows write effects like this: `block(params) + block(params)`.
 | Block | Meaning |
 |---|---|
 | `charges(n)` | The card can be played n times before its cooldown starts (potion-style) |
-| `summon(drone, stats)` | Summons a drone helper on Eli's side; drones get stronger the more are on the board |
+| `summon(drone, stats)` | Summons a drone helper on Eli's side. Drones do **not** boost each other (decided); drone-boosting gear (e.g. an amulet) can add that later |
 | `overdrive(s)` | Overdrive state for s seconds: cards Eli plays during the window have their cooldown halved (slots already recharging are unaffected). Used by Redline |
 
 Hand-slot adjacency was **rejected**.

@@ -8,7 +8,7 @@ Facts below come from Mitch. Anything an agent proposes goes under **Proposals**
   tech faction saved him with a rare cybernetic procedure in exchange for his servitude. The two
   combined, and he can now wield both tech and magic. He seeks vengeance and justice against
   those who made him this way.
-- **Magic faction: the Wixies**: fanatics who practise magic and the dark arts,
+- **Magic faction: the Wixers**: fanatics who practise magic and the dark arts,
   with mythical creatures and crossbreeds. Their rejects are **Amalgamites**.
 - **Tech faction: the Cybytes**: cybernetic humans and robots who worship technology,
   AI and cybertech; darker Mega Man themes. Their robot rejects are **Clunks**.

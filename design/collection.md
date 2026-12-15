@@ -11,9 +11,9 @@ Decisions from Mitch are marked **(decided)**. Everything else is a proposal.
 ## Getting new gear (decided)
 1. **After each fight:** a low, fixed chance to unlock a piece of gear or a card. The chance
    grows with the round number and the difficulty.
-2. **Mystery crystals:** sometimes a crystal spawns on the board during a fight. Any damage
-   destroys it, whether from Eli or an enemy. If it survives until Eli wins, he gets its
-   gear or card.
+2. **Mystery crystals:** sometimes a crystal spawns on the board during a fight. It breaks after
+   **3 hits in total**, from Eli or enemies (Berserk enemies can hit it too). If it survives
+   until Eli wins, he gets its gear or card.
 3. **Currency:** can drop after fights, and is always awarded for beating mini bosses and
    final bosses.
 
