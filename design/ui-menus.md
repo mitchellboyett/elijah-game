@@ -40,9 +40,18 @@ color; human weapons and starters fit anything; the deck must be complete (20) t
 - Footer: which slot is being edited; **Use this deck** sets it as the run's deck and returns to the
   loadout.
 
-## Open questions for Mitch
-1. Are the deck slots player-built saves (as drawn) or fixed premade decks?
-2. Should the loadout (gear and colors) also have saved presets, like decks?
-3. If a saved deck has Skills that don't match the run's colors, should it be blocked, or should
-   those Skills just be skipped?
-4. Where do recoloring and other currency spending live: Collection, or a shop on the loadout screen?
+## Decided (Mitch)
+1. Deck slots are **player-built saves**. Slot 1 starts as the premade Starter deck (the initial
+   20 Skills) and stays editable.
+2. **Saved loadouts:** gear and colors can be saved as presets too (drawn as named slots in the
+   loadout header; how many is open, drawn with 3).
+3. **Changing a run color unequips every card of the old color**, gear and Skills alike. Example:
+   colors Orange + Gold, switch Orange to Blue: every Orange card comes off, and the player now
+   picks from Blue, Gold and colorless cards.
+4. Recoloring and other credit spending live in the **Collection**.
+
+## Collection screen
+Rules in `design/collection.md` ("Collection screen"). Layout: tabs All / Skills / Weapons /
+Armor / Modules; a grid of found cards, each with its 10 color symbols (greyed when missing, gold
+frame when all 10 are owned); a detail panel for the selected card with colors owned, copies per
+color, and **Recolor a spare copy**.

@@ -10,8 +10,11 @@ Factions: the magic faction **Wixers** (rejects = **Amalgamites**) and the tech 
 a teleporter pad; starting a run teleports him onto board 1, and after each round he teleports
 to the next board.
 
-**Naming (decided):** players see cards as **Skills**. Code, CSV files and docs still say "card"
-internally (`cards.csv`, `cards.gd`); only player-facing text says "Skill".
+**Naming (decided, updated):** every collectible is a **Card**: Skills, weapons, armor and modules
+are all Cards, each with a unique ID (shown as `SK-0006`, `WP-0001`, `AR-0045`, `MD-0001`; the
+prefixes are Claude's pick). **Skills** are the Cards played mid-battle. Careful: in the code and
+sheets today, `cards.csv` / `cards.gd` hold **Skills only** (a rename to `skills` is planned). Ids
+must stay unique across every content sheet.
 
 **First release is a roguelike**, focused on collectibles, combat and roguelike progression.
 The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dialogue) yet.

@@ -100,3 +100,14 @@ The other options below are parked for later polish.
 | D | **Motion** | Rare: a light sweep now and then. Legendary: drifting particles | Best for legendaries only, so they stay special |
 | E | **Reveal sound** | A drop sting that grows by rarity; legendary gets its own fanfare | Cheap to build and very satisfying, and a natural fit for your Ableton/Serum work |
 | F | **Name plate** | Legendary names on a banner, with their own title (e.g. "the Unbroken") | Adds flavor without adding clutter |
+
+## Collection screen (decided)
+- Every collectible (Skill, weapon, armor piece, module) is a **Card** with a unique ID.
+- A Card does **not** appear in the Collection until it has been collected once. Undiscovered
+  cards are hidden, not shown as silhouettes.
+- Each entry shows the card, its name and ID, and **all 10 color symbols**. Colors the player
+  doesn't own are greyed out.
+- Owning a card in **all 10 colors** turns that entry's frame **gold**.
+- Colorless cards (human weapons, starters) show "Colorless" instead of the symbols. Proposed:
+  they count as complete once owned.
+- **Recoloring** spare copies happens in the Collection (decided), at the costs above.
