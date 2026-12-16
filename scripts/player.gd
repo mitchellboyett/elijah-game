@@ -4,6 +4,10 @@ extends Fighter
 ## has one) or his melee weapon. Only one of the two can attack at a time.
 ## Also plays Skills (the Cards in his hand of 3).
 ##
+## He is drawn with layered sprite sheets (eli_sprite.gd): body + one layer per
+## piece of gear, each gear layer tinted with the run's tech or magic colour.
+## If the body sheet is missing, the old rectangle Eli is drawn instead.
+##
 ## What each weapon and Skill actually does comes from the content sheets and
 ## runs through the battle's EffectRunner; this file only handles buttons,
 ## timers and Eli's loadout.
@@ -23,11 +27,27 @@ var ranged_weapon := "buster"
 var melee_weapon := "longsword"
 var module := "fire"                                                 # Modules.DATA ("" = none)
 var armor := ["visor_helmet", "ground_greaves", "carbon_amulet"]  # Armor.DATA
+# The run's two colours (CardColors.ORDER): tech gear shows the tech colour on
+# its accents, magic gear the magic colour. "gold" turns those items fully gold.
+var tech_color := "teal"
+var magic_color := "violet"
+
+# ---- Debug: art test keys (remove or set to false once the loadout screen exists) ----
+# F1 = next tech colour, F2 = next magic colour, F3 = make all coloured gear gold,
+# F4 = play Eli's next animation (to preview every row of the sprite sheets).
+const DEBUG_ART_KEYS := true
+var debug_force_gold := false
+var _debug_anim_row := 0
+
+## Below this much charge, holding the button doesn't show the charge animation
+## or ring yet (so a quick tap doesn't flicker).
+const CHARGE_SHOW_TIME := 0.15
 
 var charge := 0.0
 var attack_cooldown := 0.0   # shared by both weapons: one attack at a time
 var busy_time := 0.0         # while > 0, Eli is mid-action and can't act
 var swing_show := 0.0        # > 0 while the melee swing is drawn
+var eli_sprite: EliSprite    # the layered sprite (see eli_sprite.gd)
 
 
 func _ready() -> void:
@@ -37,11 +57,21 @@ func _ready() -> void:
 	body_color = Color(0.3, 0.55, 1.0)
 	ranged_weapon = Weapons.pick(ranged_weapon, "ranged")
 	melee_weapon = Weapons.pick(melee_weapon, "melee")
+	# The layered sprite. It stands on Eli's feet line and is drawn BEHIND this
+	# node's own drawing, so the swing arc, charge ring, flames, shield box and
+	# status labels (drawn in _draw) appear on top of him.
+	eli_sprite = EliSprite.new()
+	eli_sprite.position = Vector2(0, Grid.FEET_Y)
+	eli_sprite.show_behind_parent = true
+	add_child(eli_sprite)
+	_dress_sprite()
+	eli_sprite.play("teleport_in")   # Eli beams onto the board
 
 
 func _process(delta: float) -> void:
 	super(delta)
 	swing_show = maxf(swing_show - delta, 0.0)
+	_update_sprite()
 	if not battle.is_running():
 		charge = 0.0
 		return
@@ -66,7 +96,8 @@ func _handle_movement() -> void:
 	elif Input.is_action_just_pressed("move_down"):
 		dir = Vector2i.DOWN
 	if dir != Vector2i.ZERO:
-		step(dir)  # one panel per press (ice may slide him one more)
+		if step(dir):  # one panel per press (ice may slide him one more)
+			_play_anim("step")
 
 
 ## Adds up (for "max_hp") or multiplies (for "_mult" stats) a bonus across all armor.
@@ -151,6 +182,7 @@ func _handle_ranged(delta: float) -> void:
 	if Input.is_action_just_pressed("buster") and _can_attack():
 		battle.runner.run_weapon(weapon, self, false)
 		attack_cooldown = fire_rate()
+		_play_anim("shoot")
 	# Hold: build up a charge (not while swinging), if this weapon can charge.
 	if has_charge and Input.is_action_pressed("buster") and swing_show <= 0.0:
 		charge += delta
@@ -159,6 +191,7 @@ func _handle_ranged(delta: float) -> void:
 		if has_charge and charge >= charge_time() and _can_attack():
 			battle.runner.run_weapon(weapon, self, true)
 			attack_cooldown = fire_rate()
+			_play_anim("shoot")
 		charge = 0.0
 
 
@@ -173,6 +206,7 @@ func _handle_melee() -> void:
 	attack_cooldown = swing_speed()
 	busy_time = 0.12
 	swing_show = SWING_SHOW_TIME
+	_play_anim("swing")
 
 
 func _handle_skills() -> void:
@@ -185,25 +219,156 @@ func _handle_skills() -> void:
 			if id != "":
 				battle.runner.run_skill(Skills.get_skill(id), self, i)
 				busy_time = SKILL_BUSY_TIME
+				_play_anim("cast")
 			return
 
 
 func on_hit() -> void:
 	invuln_time = HIT_INVULN
+	_play_anim("hurt")
+
+
+# ---------------------------------------------------------------- sprite
+
+## Eli is drawn by sprite sheets whenever the body sheet loaded.
+func uses_sprite() -> bool:
+	return eli_sprite != null and eli_sprite.has_body()
+
+
+## The shield box fits the taller sprite.
+func shield_rect() -> Rect2:
+	if uses_sprite():
+		return Rect2(-21, Grid.FEET_Y - 68, 42, 72)
+	return super()
+
+
+## Starts a sprite animation (does nothing if there's no sprite).
+func _play_anim(anim_name: String) -> void:
+	if eli_sprite != null:
+		eli_sprite.play(anim_name)
+
+
+## Puts Eli's gear on the sprite layers and gives each piece its colour.
+## Call again whenever the loadout or the run colours change.
+func _dress_sprite() -> void:
+	if eli_sprite == null:
+		return
+	eli_sprite.set_layer("body", "body")
+	# Which item goes on which layer. Armor goes on its slot's layer
+	# (armor.csv `slot` column); the weapons have a layer each.
+	var gear := {"weapon_melee": melee_weapon, "weapon_ranged": ranged_weapon}
+	for id in armor:
+		var slot := String(Content.armor().get(id, {}).get("slot", ""))
+		if slot == "" and Armor.DATA.has(id):
+			slot = Armor.DATA[id]["slot"]   # fallback if the CSV row is missing
+		if slot != "":
+			gear[slot] = id
+	for layer_name in EliSprite.LAYERS:
+		if layer_name == "body":
+			continue
+		var item_id: String = gear.get(layer_name, "")
+		eli_sprite.set_layer(layer_name, item_id)
+		if item_id == "":
+			continue
+		var color_name := _item_color(layer_name, item_id)
+		# Gold turns the whole item gold. The F3 debug toggle forces it on every
+		# coloured item; colourless items (human weapons, starters) never go gold.
+		var gold := color_name == "gold" or (debug_force_gold and color_name != "")
+		eli_sprite.set_accent(layer_name, CardColors.shades(color_name), gold)
+
+
+## The card colour an equipped item shows: the run's tech colour for tech gear,
+## the magic colour for magic gear, "" (neutral grey) for everything else.
+## Armor says tech/magic in its `affinity` column; weapons in their `family`.
+func _item_color(layer_name: String, id: String) -> String:
+	var affinity := ""
+	if layer_name.begins_with("weapon_"):
+		affinity = String(Weapons.get_weapon(id).get("family", ""))
+	else:
+		affinity = String(Content.armor().get(id, {}).get("affinity", ""))
+	# Lower-case it, so "Tech" typed in the sheet still counts as "tech".
+	affinity = affinity.strip_edges().to_lower()
+	if affinity == "tech":
+		return tech_color
+	if affinity == "magic":
+		return magic_color
+	return ""
+
+
+## Every frame: picks the animation to return to, and shows hits, blinking
+## and freeze on the sprite (the old shapes did this with colours in _draw).
+func _update_sprite() -> void:
+	if eli_sprite == null:
+		return
+	if hp <= 0:
+		eli_sprite.play("defeat")
+	elif battle.is_won():
+		eli_sprite.play("teleport_out")   # Eli beams out after a win
+	# Holding a charge loops the charge animation instead of idle.
+	eli_sprite.base_anim = "charge" if charge > CHARGE_SHOW_TIME else "idle"
+	# No body sheet: hide the layers; draw_body() draws the old shapes.
+	# Blink while invulnerable, but only during the fight: the killing hit and
+	# a win can leave invuln_time running, and blinking would hide most of the
+	# defeat / teleport_out animation.
+	var blinking := is_blinked_out() and battle.is_running()
+	eli_sprite.visible = eli_sprite.has_body() and not blinking
+	# modulate multiplies every pixel's colour: above 1 brightens (hit flash),
+	# a blue tint shows Freeze.
+	var tint := Color.WHITE
+	if hp > 0 and flash_time > 0.0:
+		tint = Color(2.5, 2.5, 2.5)
+	elif hp > 0 and has_status("freeze"):
+		tint = Color(0.7, 0.9, 1.0)
+	eli_sprite.modulate = tint
+
+
+## Debug keys F1-F4 (see DEBUG_ART_KEYS at the top). _unhandled_input gets
+## key presses the game's actions didn't already use.
+func _unhandled_input(event: InputEvent) -> void:
+	if not DEBUG_ART_KEYS or eli_sprite == null:
+		return
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	var message := ""
+	match key.physical_keycode:
+		KEY_F1:
+			tech_color = CardColors.next(tech_color)
+			message = "tech colour: " + tech_color
+		KEY_F2:
+			magic_color = CardColors.next(magic_color)
+			message = "magic colour: " + magic_color
+		KEY_F3:
+			debug_force_gold = not debug_force_gold
+			message = "all gold: " + ("on" if debug_force_gold else "off")
+		KEY_F4:
+			_debug_anim_row = (_debug_anim_row + 1) % EliSprite.ANIMATIONS.size()
+			var anim_name: String = EliSprite.ANIMATIONS[_debug_anim_row]["name"]
+			eli_sprite.play(anim_name, true)
+			message = "anim: " + anim_name
+		_:
+			return
+	_dress_sprite()
+	battle.spawn_text(position + Vector2(0, -78), message, Color(1, 1, 0.7))
 
 
 func draw_body(col: Color) -> void:
-	# Placeholder look: body, head, visor facing right.
-	draw_rect(Rect2(-8, -22, 16, 26), col)
-	draw_rect(Rect2(-6, -31, 12, 10), col.lightened(0.25))
-	draw_rect(Rect2(0, -28, 6, 3), Color(0.6, 1.0, 1.0))
+	var arm := Vector2(8, -12)   # where swings and the charge ring are centred
+	if uses_sprite():
+		arm = Vector2(10, -26)     # roughly Eli's arm on the 64x80 sprite
+	else:
+		# Fallback look (no sprite sheet): body, head, visor facing right.
+		draw_rect(Rect2(-8, -22, 16, 26), col)
+		draw_rect(Rect2(-6, -31, 12, 10), col.lightened(0.25))
+		draw_rect(Rect2(0, -28, 6, 3), Color(0.6, 1.0, 1.0))
 	# Melee swing: an arc as long as the weapon's reach.
 	if swing_show > 0.0:
 		var reach: float = Weapons.get_weapon(melee_weapon).get("reach", 1) * Grid.TILE.x
 		var a := 1.0 - swing_show / SWING_SHOW_TIME
-		draw_arc(Vector2(8, -12), reach, -0.9 + a * 0.6, 0.5 + a * 0.6, 16, Color(0.9, 0.95, 1.0, 0.9), 3.0)
+		draw_arc(arm, reach, -0.9 + a * 0.6, 0.5 + a * 0.6, 16, Color(0.9, 0.95, 1.0, 0.9), 3.0)
 	# Charge ring.
-	if charge > 0.15:
+	if charge > CHARGE_SHOW_TIME:
 		var ratio := minf(charge / charge_time(), 1.0)
 		var ring := Color(0.5, 1, 1) if ratio >= 1.0 else Color(1, 1, 1, 0.6)
-		draw_arc(Vector2(0, -12), 17, -PI / 2, -PI / 2 + TAU * ratio, 32, ring, 2.0)
+		var radius := 22.0 if uses_sprite() else 17.0
+		draw_arc(Vector2(0, arm.y), radius, -PI / 2, -PI / 2 + TAU * ratio, 32, ring, 2.0)

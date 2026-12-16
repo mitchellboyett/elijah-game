@@ -484,7 +484,7 @@ func _hitscan(ctx: Ctx) -> void:
 		hits = []   # Blind: ranged shots miss
 		end_cell = Vector2i(Grid.COLS if dir > 0 else -1, caster.cell.y)
 		_say(ctx, "miss")
-	battle.add_beam(caster.position + Vector2(10 * dir, -14), Grid.cell_center(end_cell) + Vector2(0, -14), ctx.color)
+	battle.add_beam(caster.position + Vector2(10 * dir, Grid.SHOT_Y), Grid.cell_center(end_cell) + Vector2(0, Grid.SHOT_Y), ctx.color)
 	ctx.targets = hits
 	ctx.targets_ready = true
 	ctx.from_cells = false

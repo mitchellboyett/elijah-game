@@ -56,8 +56,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if rows.size() <= 1:
-		draw_circle(Vector2(0, -12), 5, color)
-		draw_circle(Vector2(0, -12), 2.5, Color.WHITE)
+		# Drawn at arm height (Grid.SHOT_Y); it still hits by panel, not by pixels.
+		draw_circle(Vector2(0, Grid.SHOT_Y), 5, color)
+		draw_circle(Vector2(0, Grid.SHOT_Y), 2.5, Color.WHITE)
 		return
 	# A tall wave spanning every row it covers.
 	var top: int = rows.min()

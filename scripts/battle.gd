@@ -116,6 +116,14 @@ func _ready() -> void:
 	runner.battle = self
 	add_child(runner)
 
+	# Y-sort: fighters (and shots) lower on the screen are drawn in front of
+	# those higher up. Eli is about two panels tall, so without this someone in
+	# the row behind could be drawn over his head.
+	# The Battle node itself takes part in the sort at y = 0 (the top of the
+	# screen), so its own drawing (board, HUD) stays under everything else.
+	# That holds as long as fighters and shots stay at y > 0 (they do: the board starts at y 124).
+	y_sort_enabled = true
+
 	overlay = Node2D.new()
 	overlay.z_index = 100
 	add_child(overlay)
@@ -153,6 +161,11 @@ func _process(delta: float) -> void:
 
 func is_running() -> bool:
 	return result == Result.RUNNING
+
+
+## True once every enemy is beaten (Eli then teleports out).
+func is_won() -> bool:
+	return result == Result.WON
 
 
 func get_fighters() -> Array:
@@ -588,7 +601,7 @@ func _draw() -> void:
 			_draw_panel(Vector2i(x, y))
 
 	# Stolen columns: a bar under the board shows how long the steal lasts.
-	var bar_y := Grid.ORIGIN.y + Grid.ROWS * Grid.TILE.y + 3
+	var bar_y: float = Grid.ORIGIN.y + Grid.ROWS * Grid.TILE.y + 3
 	for st in steals:
 		var x0: float = Grid.ORIGIN.x + st["col"] * Grid.TILE.x + 4
 		var w: float = Grid.TILE.x - 8
@@ -642,36 +655,48 @@ func _draw_panel(cell: Vector2i) -> void:
 		draw_rect(bar, Color(0.45, 0.7, 1.0))
 
 
+## All positions and font sizes come from the "screen layout" constants in grid.gd.
 func _draw_hud(font: Font, screen: Vector2) -> void:
+	var m := Grid.HUD_MARGIN
 	# Eli's HP.
-	draw_string(font, Vector2(12, 19), "ELI", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	var bar := Grid.HP_BAR
+	draw_string(font, Vector2(m, bar.end.y), "ELI", HORIZONTAL_ALIGNMENT_LEFT, -1, Grid.FONT_LARGE, Color.WHITE)
 	var ratio := float(player.hp) / player.max_hp
-	draw_rect(Rect2(42, 10, 120, 9), Color(0.2, 0.2, 0.25))
-	draw_rect(Rect2(42, 10, 120 * ratio, 9), Color(0.4, 1.0, 0.55) if ratio > 0.3 else Color(1, 0.4, 0.35))
+	draw_rect(bar, Color(0.2, 0.2, 0.25))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), Color(0.4, 1.0, 0.55) if ratio > 0.3 else Color(1, 0.4, 0.35))
 	var hp_text := "%d / %d" % [player.hp, player.max_hp]
 	if player.shield_hp > 0:
 		hp_text += "  +%d shield" % player.shield_hp
-	draw_string(font, Vector2(168, 19), hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
+	draw_string(font, Vector2(bar.end.x + 8, bar.end.y), hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, Grid.FONT_NORMAL, Color.WHITE)
 
-	# Weapons and module, and whether Eli can attack right now.
+	# Weapons and module, and whether Eli can attack right now (top right).
 	var ready_col := Color(0.6, 1.0, 0.7) if player.attack_cooldown <= 0.0 else Color(0.55, 0.55, 0.6)
 	var mod_name: String = Modules.DATA[player.module]["name"] if player.module != "" else "no module"
 	var gear := "%s + %s + %s" % [Weapons.get_weapon(player.ranged_weapon).get("name", "?"),
 		Weapons.get_weapon(player.melee_weapon).get("name", "?"), mod_name]
-	draw_string(font, Vector2(0, 19), gear, HORIZONTAL_ALIGNMENT_RIGHT, 468, 10, ready_col)
+	draw_string(font, Vector2(0, bar.end.y), gear, HORIZONTAL_ALIGNMENT_RIGHT, screen.x - m, Grid.FONT_NORMAL, ready_col)
 
-	# Skill hand.
+	# Armor worn, with each piece's bonus (under the HP bar).
+	var y := Grid.ARMOR_TEXT_Y
+	for id in player.armor:
+		var piece: Dictionary = Armor.DATA[id]
+		draw_string(font, Vector2(m, y), "%s: %s" % [piece["name"], piece["text"]], HORIZONTAL_ALIGNMENT_LEFT, -1, Grid.FONT_SMALL, Color(0.6, 0.65, 0.75))
+		y += Grid.ARMOR_LINE_GAP
+
+	# Skill hand (under the board).
+	var pad := 6.0   # inner margin of a Skill box
 	for i in HAND_SIZE:
-		var box := Rect2(12 + i * 154, 28, 148, 40)
+		var box := Rect2(Grid.HAND_POS + Vector2(i * (Grid.HAND_BOX.x + Grid.HAND_GAP), 0), Grid.HAND_BOX)
+		var inner_w: float = box.size.x - pad * 2.0
 		draw_rect(box, Color(0.12, 0.13, 0.2))
 		var id: String = hand[i]
 		if id == "":
 			# Recharging: show time left and a bar that fills up.
 			draw_rect(box, Color(0.35, 0.35, 0.4), false, 1.0)
-			draw_string(font, box.position + Vector2(6, 16), "[%d]  recharging  %.1fs" % [i + 1, maxf(slot_cooldown[i], 0.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.55, 0.55, 0.6))
+			draw_string(font, box.position + Vector2(pad, 17), "[%d]  recharging  %.1fs" % [i + 1, maxf(slot_cooldown[i], 0.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, Grid.FONT_NORMAL, Color(0.55, 0.55, 0.6))
 			var fill: float = 1.0 - slot_cooldown[i] / maxf(slot_cooldown_max[i], 0.01)
-			draw_rect(Rect2(box.position + Vector2(6, 26), Vector2(136, 5)), Color(0.2, 0.2, 0.25))
-			draw_rect(Rect2(box.position + Vector2(6, 26), Vector2(136 * clampf(fill, 0.0, 1.0), 5)), Color(0.5, 0.8, 1.0))
+			draw_rect(Rect2(box.position + Vector2(pad, 28), Vector2(inner_w, 6)), Color(0.2, 0.2, 0.25))
+			draw_rect(Rect2(box.position + Vector2(pad, 28), Vector2(inner_w * clampf(fill, 0.0, 1.0), 6)), Color(0.5, 0.8, 1.0))
 		else:
 			var skill := Skills.get_skill(id)
 			var color: Color = skill.get("color", Color.WHITE)
@@ -679,21 +704,14 @@ func _draw_hud(font: Font, screen: Vector2) -> void:
 			var title := "[%d]  %s" % [i + 1, skill.get("name", id)]
 			if slot_charges[i] > 1:
 				title += "  x%d" % slot_charges[i]
-			draw_string(font, box.position + Vector2(6, 16), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
-			draw_string(font, box.position + Vector2(0, 16), "CD %ds" % int(skill.get("cooldown", 0.0)), HORIZONTAL_ALIGNMENT_RIGHT, 142, 8, Color(0.6, 0.65, 0.75))
-			draw_string(font, box.position + Vector2(6, 31), _shorten(skill.get("text", ""), 34), HORIZONTAL_ALIGNMENT_LEFT, 136, 8, color)
+			draw_string(font, box.position + Vector2(pad, 17), title, HORIZONTAL_ALIGNMENT_LEFT, -1, Grid.FONT_NORMAL, Color.WHITE)
+			draw_string(font, box.position + Vector2(0, 17), "CD %ds" % int(skill.get("cooldown", 0.0)), HORIZONTAL_ALIGNMENT_RIGHT, box.size.x - pad, Grid.FONT_SMALL, Color(0.6, 0.65, 0.75))
+			draw_string(font, box.position + Vector2(pad, 35), _shorten(skill.get("text", ""), 40), HORIZONTAL_ALIGNMENT_LEFT, inner_w, Grid.FONT_SMALL, color)
 	if overdrive_time > 0.0:
-		draw_string(font, Vector2(12, 78), "OVERDRIVE %.1fs" % overdrive_time, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.5, 0.3))
-
-	# Armor worn, with each piece's bonus.
-	var y := 86
-	for id in player.armor:
-		var piece: Dictionary = Armor.DATA[id]
-		draw_string(font, Vector2(12, y), "%s: %s" % [piece["name"], piece["text"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.6, 0.65, 0.75))
-		y += 10
+		draw_string(font, Vector2(m, Grid.OVERDRIVE_TEXT_Y), "OVERDRIVE %.1fs" % overdrive_time, HORIZONTAL_ALIGNMENT_LEFT, -1, Grid.FONT_SMALL, Color(1, 0.5, 0.3))
 
 	# Controls.
-	draw_string(font, Vector2(0, screen.y - 10), "Arrows/WASD move   Z ranged (hold to charge)   X melee   1 2 3 Skills   R restart", HORIZONTAL_ALIGNMENT_CENTER, screen.x, 8, Color(0.6, 0.65, 0.75))
+	draw_string(font, Vector2(0, Grid.CONTROLS_TEXT_Y), "Arrows/WASD move   Z ranged (hold to charge)   X melee   1 2 3 Skills   R restart", HORIZONTAL_ALIGNMENT_CENTER, screen.x, Grid.FONT_SMALL, Color(0.6, 0.65, 0.75))
 
 
 ## Cuts long text so it fits in a Skill box.
@@ -710,12 +728,13 @@ func _draw_overlay() -> void:
 	for t in floating_texts:
 		var c: Color = t["color"]
 		c.a = clampf(t["time"] / 0.3, 0.0, 1.0)
-		overlay.draw_string(font, t["pos"] - Vector2(30, 0), t["text"], HORIZONTAL_ALIGNMENT_CENTER, 60, 11, c)
+		overlay.draw_string(font, t["pos"] - Vector2(30, 0), t["text"], HORIZONTAL_ALIGNMENT_CENTER, 60, Grid.FONT_NORMAL, c)
 	if result != Result.RUNNING:
-		overlay.draw_rect(Rect2(0, 150, screen.x, 52), Color(0, 0, 0, 0.7))
+		var band := Grid.RESULT_BANNER
+		overlay.draw_rect(Rect2(band.position.x, band.position.y, screen.x, band.size.y), Color(0, 0, 0, 0.7))
 		var title := "VICTORY" if result == Result.WON else "ELI WAS DOWNED"
-		overlay.draw_string(font, Vector2(0, 178), title, HORIZONTAL_ALIGNMENT_CENTER, screen.x, 18, Color.WHITE)
-		overlay.draw_string(font, Vector2(0, 195), "Press R to restart", HORIZONTAL_ALIGNMENT_CENTER, screen.x, 9, Color(0.7, 0.75, 0.85))
+		overlay.draw_string(font, Vector2(0, band.position.y + 30), title, HORIZONTAL_ALIGNMENT_CENTER, screen.x, Grid.FONT_TITLE, Color.WHITE)
+		overlay.draw_string(font, Vector2(0, band.position.y + 46), "Press R to restart", HORIZONTAL_ALIGNMENT_CENTER, screen.x, Grid.FONT_SMALL, Color(0.7, 0.75, 0.85))
 
 
 # ---------------------------------------------------------------- input

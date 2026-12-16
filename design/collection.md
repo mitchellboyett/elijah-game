@@ -111,3 +111,8 @@ The other options below are parked for later polish.
 - Colorless cards (human weapons, starters) show "Colorless" instead of the symbols. Proposed:
   they count as complete once owned.
 - **Recoloring** spare copies happens in the Collection (decided), at the costs above.
+
+## Colors on equipped gear (decided)
+Card colors only **accent** an equipped armor piece or weapon: the item keeps its own design and
+only its accent pixels take the color. **Gold** is the exception and recolors the whole item (with
+its shimmer). Previews and icons show the item uncolored. Art spec: `design/art-pipeline.md`.

@@ -51,6 +51,9 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
   generally weaker. Skills have colors but no tech/magic label.
 - Colors: red, orange, gold, green, teal, blue, violet, pink, white, black. Gold drops less
   often, costs 50% more to recolor, and shimmers. Each color has a symbol (see collection.md).
+- **Colors are accents (decided):** an equipped armor piece or weapon keeps its own sprite; only
+  its accent pixels take the card color. **Gold** is the one color that recolors the whole item.
+  Item previews/icons stay uncolored. How the art does this: `design/art-pipeline.md`.
 - **Color never shows rarity.** Rarity = rarity pips: 1-4 small diamonds on the name plate.
   Color symbols never use a diamond shape.
 
@@ -59,6 +62,11 @@ Every Skill stays playable all game; rarer Skills feel clearly stronger (drawbac
 
 ## Status effects
 26 decided statuses (incl. Radiation) in `design/status-effects.md`. Content uses only those.
+
+## Resolution and art (decided)
+Game resolution is **640x360**, scaled 3x to 1920x1080 (pixel-perfect integer scaling). Eli is
+drawn as layered sprite sheets (body + one sheet per gear piece), 64x80 frames. Spec:
+`design/art-pipeline.md`.
 
 ## Combat rules (already in the prototype)
 - 8x4 board. Columns 0-2 are Eli's side, 3-4 neutral, 5-7 the enemy side.
@@ -92,6 +100,8 @@ Rarity counts are **per armor slot** and **per weapon family**.
 | `design/content/*.csv` | One row per item/Skill/enemy (Skills are in `skills.csv`). Agents add rows here before any code is written. Armor and modules have an `affinity` column (tech/magic). |
 | `design/collection.md` | Unlocks, crystals, currency, colors, rarity display |
 | `design/ui-menus.md` | Main menu, loadout (teleporter) and deck edit screens; 5 saved deck slots |
+| `design/art-pipeline.md` | Art spec: 640x360, 64x80 frames, animation rows, layers, accent key colors |
+| `art/` | Sprite sheets and shaders (`art/eli/<slot>/<item_id>.png`, `art/shaders/`) |
 | `HOW_IT_WORKS.md` | Beginner-friendly guide to the code. Update it when you add files or systems. |
 | `.claude/agents/` | The project's specialist agents |
 

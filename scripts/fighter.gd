@@ -286,7 +286,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	# Blink while invulnerable.
-	if invuln_time > 0.0 and int(invuln_time * 20.0) % 2 == 0:
+	if is_blinked_out():
 		return
 	var col := body_color
 	if hp <= 0:
@@ -295,8 +295,10 @@ func _draw() -> void:
 		col = Color.WHITE
 	elif has_status("freeze"):
 		col = col.lerp(Color(0.7, 0.9, 1.0), 0.6)
-	# Shadow on the panel, then the fighter's own look.
-	draw_rect(Rect2(-12, 4, 24, 4), Color(0, 0, 0, 0.35))
+	# Shadow on the panel, then the fighter's own look. Fighters drawn with
+	# sprite sheets (Eli) draw their shadow under the sprite themselves.
+	if not uses_sprite():
+		draw_rect(Rect2(-12, Grid.FEET_Y, 24, 4), Color(0, 0, 0, 0.35))
 	draw_body(col)
 	if hp <= 0:
 		return
@@ -309,7 +311,7 @@ func _draw() -> void:
 			draw_rect(Rect2(x - 2, -24 - h, 4, h), Color(1, 0.5 + 0.1 * i, 0.15, 0.85))
 	# Shield: a blue outline around the body.
 	if shield_hp > 0:
-		draw_rect(Rect2(-14, -34, 28, 40), Color(0.5, 0.8, 1.0, 0.8), false, 1.5)
+		draw_rect(shield_rect(), Color(0.5, 0.8, 1.0, 0.8), false, 1.5)
 	_draw_status_labels()
 
 
@@ -322,9 +324,26 @@ func _draw_status_labels() -> void:
 	if labels.is_empty():
 		return
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(-30, 15), " ".join(labels), HORIZONTAL_ALIGNMENT_CENTER, 60, 7, Color(1, 0.95, 0.6))
+	draw_string(font, Vector2(-30, 15), " ".join(labels), HORIZONTAL_ALIGNMENT_CENTER, 60, Grid.FONT_TINY, Color(1, 0.95, 0.6))
+
+
+## True during the "off" half of the invulnerability blink (draw nothing then).
+func is_blinked_out() -> bool:
+	return invuln_time > 0.0 and int(invuln_time * 20.0) % 2 == 0
 
 
 ## Override in subclasses to draw the fighter.
 func draw_body(_col: Color) -> void:
 	pass
+
+
+## True if this fighter is drawn with sprite sheets instead of draw_body()
+## shapes. Only Eli can be, for now (see player.gd and eli_sprite.gd).
+func uses_sprite() -> bool:
+	return false
+
+
+## The box drawn around the fighter while it has a shield. Override for
+## fighters of a different size.
+func shield_rect() -> Rect2:
+	return Rect2(-14, -34, 28, 40)
