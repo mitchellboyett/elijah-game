@@ -139,3 +139,9 @@ don't run it after real art is in place.
   the wrong hand. **Lesson:** battle sprites should face right (a 3/4 or side view toward the
   enemy side), like Battle Network, so arm-cannon and sword poses read clearly. A front-facing
   pose still suits the loadout preview.
+
+## Eli's design notes (decided)
+- **No tech or magic emblems on Eli's chest** in any future art or animation (Mitch: too busy next
+  to the amulet). The prototype sprite and the placeholder body sheet still show them; new art
+  drops them.
+- Arms stay bare (no gauntlets); the amulet sits on the chest.
