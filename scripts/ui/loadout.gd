@@ -134,6 +134,10 @@ func _queue_refresh() -> void:
 
 ## Rebuilds everything that shows the loadout.
 func _refresh() -> void:
+	# This redraw was queued for "next frame". If the player left this screen in
+	# the meantime (e.g. "Use this deck"), it's no longer in the scene: do nothing.
+	if not is_inside_tree():
+		return
 	_refresh_pending = false
 	var keep_focus := focused_key()
 

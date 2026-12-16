@@ -150,6 +150,10 @@ func _queue_refresh() -> void:
 
 
 func _refresh() -> void:
+	# This redraw was queued for "next frame". If the player left this screen in
+	# the meantime (e.g. "Use this deck"), it's no longer in the scene: do nothing.
+	if not is_inside_tree():
+		return
 	_refresh_pending = false
 	var keep_focus := focused_key()
 	var deck: Dictionary = GameState.decks[_slot]

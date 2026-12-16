@@ -131,7 +131,7 @@ static func find_by_key(root: Node, key: String) -> Control:
 ## was removed, on the first key in `fallbacks` that exists. Without this a
 ## controller player could be left with nothing selected.
 func restore_focus(key: String, fallbacks: Array = []) -> void:
-	if key == "":
+	if key == "" or not is_inside_tree():
 		return
 	for k in [key] + fallbacks:
 		var c := find_by_key(self, String(k))
@@ -142,6 +142,9 @@ func restore_focus(key: String, fallbacks: Array = []) -> void:
 
 ## The focused control's "focus_key" meta ("" if none).
 func focused_key() -> String:
+	# Not in the scene (e.g. the player just left this screen): nothing has focus.
+	if not is_inside_tree():
+		return ""
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and focused.has_meta("focus_key"):
 		return String(focused.get_meta("focus_key"))
