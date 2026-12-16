@@ -124,3 +124,11 @@ The other options below are parked for later polish.
 Card colors only **accent** an equipped armor piece or weapon: the item keeps its own design and
 only its accent pixels take the color. **Gold** is the exception and recolors the whole item (with
 its shimmer). Previews and icons show the item uncolored. Art spec: `design/art-pipeline.md`.
+
+## Full card view (design: "Card full view" artboard on the ELI menus canvas)
+Opens from Collection, Deck edit, and the "New card!" pop-up after a round. Card anatomy, top to
+bottom: card-color border + color symbol, name, rarity pips, cooldown badge; art window; type bar
+(card type, tech/magic/human family, tier); stat boxes (damage, the Skill's special stat, a mini
+8x4 board showing the hit area); rules text; flavor text; footer with the Card ID and color.
+Beside it: colors owned with copies, stronger versions found, decks it's in, Add to deck,
+Recolor a spare, Close.

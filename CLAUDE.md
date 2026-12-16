@@ -101,6 +101,7 @@ Rarity counts are **per armor slot** and **per weapon family**.
 | `design/collection.md` | Unlocks, crystals, currency, colors, rarity display |
 | `design/ui-menus.md` | Main menu, loadout (teleporter) and deck edit screens; 5 saved deck slots |
 | `design/art-pipeline.md` | Art spec: 640x360, 64x80 frames, animation rows, layers, accent key colors |
+| `design/sprite-rules.md` | Sprite review checklist (Mitch adds rules); checked by the `sprite-reviewer` agent and `tools/check_sprites.py` |
 | `art/` | Sprite sheets and shaders (`art/eli/<slot>/<item_id>.png`, `art/shaders/`) |
 | `HOW_IT_WORKS.md` | Beginner-friendly guide to the code. Update it when you add files or systems. |
 | `.claude/agents/` | The project's specialist agents |
