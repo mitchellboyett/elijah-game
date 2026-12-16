@@ -11,7 +11,10 @@ extends Node2D
 
 signal died(fighter)
 
-enum Team { PLAYER, ENEMY }
+## PLAYER = Eli, ENEMY = enemies (and their own pylons/beacons),
+## OBJECT = neutral things on the board (crates, Scrap Wall) that BOTH sides'
+## attacks hit, so they block shots both ways.
+enum Team { PLAYER, ENEMY, OBJECT }
 
 ## Statuses that stop or steer a fighter. Unstoppable blocks all of these.
 const CONTROL_STATUSES := ["root", "slow", "ground", "stun", "disarm", "silence", "blind", "cripple", "sleep", "freeze"]
@@ -24,7 +27,11 @@ const STATUS_LABELS := {
 	"disarm": "DSRM", "silence": "SIL", "blind": "BLND", "cripple": "CRPL",
 	"sleep": "ZZZ", "freeze": "ICE", "mark": "MARK", "armor_break": "ABRK",
 	"grievous": "GRV", "stealth": "STLH", "unstoppable": "UNST",
+	"radiation": "RAD",
 }
+## Statuses that stack (each new hit adds a stack, up to max_stacks; every tick
+## deals damage x stacks).
+const STACKING_STATUSES := ["poison", "radiation"]
 ## Mitch's rule: Sleep never lasts longer than this many seconds, whatever the Skill says.
 const SLEEP_MAX_TIME := 2.0
 
@@ -37,6 +44,16 @@ var can_use_neutral := true  # may this fighter stand on neutral columns?
 var body_color := Color.WHITE
 var flash_time := 0.0        # > 0 right after being hit (draws white)
 var invuln_time := 0.0       # > 0 means hits are ignored
+## Objects (crates, pylons, walls) aren't fighters: no statuses, never pushed,
+## and they don't count as enemies for winning. See enemies/obstacle.gd.
+var is_object := false
+## Status and terrain names this fighter ignores, e.g. ["burn", "lava"].
+var immune: Array = []
+## Colour of this fighter's attacks (flashes, shots).
+var attack_color := Color(1, 0.5, 0.3)
+## Goes up by one whenever this fighter's pending attacks must be cancelled
+## (a boss phase change). An attack that started under an older number stops.
+var epoch := 0
 
 var statuses: Dictionary = {}   # status name -> its numbers (see the top of this file)
 var shield_hp := 0              # absorbs direct-hit damage before HP
@@ -169,6 +186,11 @@ func lose_hp(amount: int, text_color: Color) -> void:
 	hp = maxi(hp - amount, 0)
 	battle.spawn_text(position + Vector2(randf_range(-6, 6), -40), str(amount), text_color)
 	if hp == 0:
+		# Radiation rule: an irradiated fighter explodes when it dies. The blast
+		# is "deferred" (runs at the end of this frame) so a chain of blasts
+		# doesn't all happen inside one another.
+		if has_status("radiation"):
+			battle.call_deferred("radiation_blast", cell, statuses["radiation"].duplicate())
 		died.emit(self)
 
 
@@ -209,7 +231,10 @@ func has_status(status_name: String) -> bool:
 ##     doesn't delay the next tick;
 ##   - poison gains a stack (up to max_stacks).
 func add_status(status_name: String, params: Dictionary) -> void:
-	if hp <= 0:
+	if hp <= 0 or is_object:
+		return
+	if immune.has(status_name):
+		battle.spawn_text(position + Vector2(0, -48), "immune", Color(1, 0.85, 0.4))
 		return
 	if CONTROL_STATUSES.has(status_name) and has_status("unstoppable"):
 		battle.spawn_text(position + Vector2(0, -48), "immune", Color(1, 0.85, 0.4))
@@ -223,7 +248,7 @@ func add_status(status_name: String, params: Dictionary) -> void:
 	if entry.has("tick"):
 		entry["tick"] = maxf(float(entry["tick"]), 0.05)
 		entry["timer"] = old.get("timer", entry["tick"])
-	if status_name == "poison":
+	if STACKING_STATUSES.has(status_name):
 		var max_stacks := maxi(int(entry.get("max_stacks", 1)), 1)
 		entry["stacks"] = mini(int(old.get("stacks", 0)) + 1, max_stacks)
 	statuses[status_name] = entry
@@ -243,6 +268,10 @@ func cleanse() -> void:
 
 func _tick_statuses(delta: float) -> void:
 	if hp <= 0:
+		return
+	# Statuses freeze outside the fight (round intro, after a win), so a Burn
+	# can't knock Eli out after he has already won.
+	if battle == null or not battle.is_running():
 		return
 	# keys() makes a copy, so erasing while looping is safe.
 	for status_name in statuses.keys():
@@ -271,6 +300,8 @@ func _status_tick(status_name: String, s: Dictionary) -> void:
 			lose_hp(int(s.get("damage", 0)), Color(1, 0.55, 0.2))
 		"poison":
 			lose_hp(int(s.get("damage", 0)) * int(s.get("stacks", 1)), Color(0.6, 1.0, 0.3))
+		"radiation":
+			lose_hp(int(s.get("damage", 0)) * int(s.get("stacks", 1)), Color(0.85, 1.0, 0.2))
 		"regen":
 			heal(int(s.get("heal", 0)))
 

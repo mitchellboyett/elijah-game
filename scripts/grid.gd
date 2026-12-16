@@ -50,6 +50,7 @@ const HUD_MARGIN := 12                        # gap from the screen edges
 const HP_BAR := Rect2(48, 10, 160, 10)        # Eli's HP bar
 const ARMOR_TEXT_Y := 40                      # first line of the armor perks list
 const ARMOR_LINE_GAP := 11                    # gap between armor perk lines
+const ROUND_TEXT_Y := 34                      # "ROUND 4 / 10" (top right, under the gear line)
 const HAND_POS := Vector2(12, 266)            # top-left of the first Skill box
 const HAND_BOX := Vector2(200, 46)            # size of one Skill box
 const HAND_GAP := 8                           # space between Skill boxes

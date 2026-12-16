@@ -38,6 +38,7 @@ static func load_all() -> void:
 	weapons()
 	armor()
 	modules()
+	enemies()
 
 
 ## All loaded Skills (the Cards played mid-battle), by id, from skills.csv.
@@ -80,6 +81,14 @@ static func modules() -> Dictionary:
 	if not _sheets.has("modules"):
 		_sheets["modules"] = _load_sheet("modules")
 	return _sheets["modules"]
+
+
+## Enemies and bosses from enemies.csv, by id: name, faction, tier, hp,
+## columns... What they DO is in scripts/enemies/enemy_ai.gd.
+static func enemies() -> Dictionary:
+	if not _sheets.has("enemies"):
+		_sheets["enemies"] = _load_sheet("enemies")
+	return _sheets["enemies"]
 
 
 # ---------------------------------------------------------------- reading CSV files

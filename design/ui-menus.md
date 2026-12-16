@@ -1,8 +1,9 @@
 # Menus: main menu, loadout (teleporter), deck edit
 
 Mockups (1920x1080): the "ELI menus" design canvas on claude.ai
-(https://claude.ai/artifact/C1d2HboZeNHrTB7UbQ9g8C). Status: **draft for Mitch to review**.
-Nothing here is built yet.
+(https://claude.ai/artifact/C1d2HboZeNHrTB7UbQ9g8C). Status: **first build in code, untested in
+Godot** (see "Built so far" at the end). How to use the screens: `HOW_IT_WORKS.md`, "Menus and the
+save file".
 
 ## Flow
 Main menu → **Start run** → Loadout (teleporter) → **Edit deck** → Deck edit → back to Loadout
@@ -55,3 +56,29 @@ Rules in `design/collection.md` ("Collection screen"). Layout: tabs All / Skills
 Armor / Modules; a grid of found cards, each with its 10 color symbols (greyed when missing, gold
 frame when all 10 are owned); a detail panel for the selected card with colors owned, copies per
 color, and **Recolor a spare copy**.
+
+## Settings screen
+Tabs Controls / Audio / Video / Gameplay. Only **Controls** works for now: every battle action
+(move x4, ranged, melee, Skill 1-3, pause, restart) with 2 keyboard keys and 1 controller button,
+press-to-rebind, a warning when two actions share a key, **Reset to defaults**. Saved in
+`user://settings.cfg`. The other tabs say "coming soon".
+
+## Built so far (UI stream, untested in Godot)
+All five screens are built in code (`scenes/ui/`, `scripts/ui/`), with save data in
+`scripts/game_state.gd`. Choices made while building (Mitch can change any of them):
+- **Deck colors:** decks store Skill ids only (per the architecture contract), so a deck Skill
+  counts as whichever run color you own it in, and a deck may hold as many copies as you own in
+  the two run colors (max 2).
+- **Color change rule, applied literally:** all gear of the changed side comes off, even if you
+  also own it in the new color (re-equip it from the picker). Deck Skills come off unless you own
+  enough copies in the *other* run color.
+- **Tech and magic color may be the same** (open question in collection.md; nothing blocks it).
+- **Saved loadouts:** 3 slots; each opens a small menu (Load / Save current loadout here / Rename).
+  Loading one whose cards were recolored since leaves those slots empty and says so.
+- **Difficulty** buttons show rounds and healing; the last pick is remembered.
+- **Records** is a "coming soon" button. The footer shows credits, decks open, difficulties cleared
+  (no "best run" yet: nothing records it).
+- Main menu: Esc / B jumps to Quit instead of quitting.
+- Color symbols are drawn in code as 9x9 pixel pictures (`scripts/ui/color_symbol.gd`), not PNGs.
+- Menus use Godot's built-in font with smoothing off until a pixel font is dropped in
+  `art/ui/fonts/pixel_font.ttf`.

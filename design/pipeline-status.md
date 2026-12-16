@@ -9,11 +9,15 @@ How it works (beginner version): `HOW_IT_WORKS.md`. Code: `scripts/content.gd` (
 ## Summary
 | Sheet | Rows loaded (approved/implemented) | Fully supported | Waiting on blocks |
 |---|---|---|---|
-| `skills.csv` | 67 | 54 | 13 |
+| `skills.csv` | 67 | 55 (Scrap Wall now runs: `obstacle` is built) | 12 |
 | `weapons.csv` | 12 | 11 | 1 (Sledge) |
-| `armor.csv`, `modules.csv` | 3 + 1 | only `affinity` is read (for Arc Conduit / Leyline Tap); perks still come from `armor.gd` / `modules.gd` | |
+| `armor.csv` | 3 | `max_hp`, `perk_stat`, `perk_value`, `affinity`, `slot` are read (armor.gd is only a fallback) | |
+| `modules.csv` | 1 | `name`, `affinity` read; the Fire Module's burn still comes from `modules.gd` | |
+| `enemies.csv` | 22 + test Clunk | all 22 (behaviours in `scripts/enemies/enemy_ai.gd`; see `run-and-enemies.md`) | 0 |
+| `scenes.csv` | 380 | all (read by `run_manager.gd`) | |
 
-The prototype deck is **one copy of every supported Skill** (change it with `TEST_DECK` in `scripts/skills.gd`).
+In a run, Eli's deck is the active deck from the save (GameState), filtered to supported Skills. With no save
+(F6 on `battle.tscn`) it's **one copy of every supported Skill** (change it with `TEST_DECK` in `scripts/skills.gd`).
 Unsupported rows still load, print a warning naming the missing block, and are left out of the deck.
 
 ## Building blocks that are built
@@ -40,13 +44,14 @@ Unsupported rows still load, print a warning naming the missing block, and are l
 `damage(n)`, `heal(n)`, `shield(n, s)`, `invuln(s)`, `cleanse`, `knockback(n, slam_dmg)`, `pull(n)`,
 `ignore_shield`, and these statuses (`status:<name>(...)`):
 
-| Built | burn, poison, bleed, regen, root, slow, ground, stun, disarm, silence, blind, cripple, sleep, freeze, mark, armor_break, grievous, stealth, unstoppable |
+| Built | burn, poison, **radiation** (stacks; death blast on the 8 panels around, chains), bleed, regen, root, slow, ground, stun, disarm, silence, blind, cripple, sleep, freeze, mark, armor_break, grievous, stealth, unstoppable |
 |---|---|
-| **Not built** | **radiation** (stacking + death blast), **berserk** (needs enemy AI that attacks allies and crystals), tenacity (a stat, not a block) |
+| **Not built** | **berserk** (needs enemy AI that attacks allies and crystals), tenacity (a stat, not a block) |
 
 ### Board
 `steal_columns(...; s)` (the existing Area Steal deny/claim rule), `steal_panels(panels, s)` (claimed
-panel becomes **neutral**), `crack(panels)`, `break(panels, s)`, `terrain(type, panels, s)` for
+panel becomes **neutral**), `crack(panels)`, `break(panels, s)`, `obstacle(hp, panel, s)` (a neutral block
+that stops shots both ways; enemies can add `ally` and `max n`), `terrain(type, panels, s)` for
 **poison, lava, ice, charged**. Panels can be a shape block (`column(4 ahead)`, `area(1, 4 ahead)`,
 `shape(3 tall, at nearest enemy)`, `tiles_ahead(3)`) or a phrase (`self panel`, `landing panel`,
 `target panel`, `enemy front column`, `first enemy-side panel in your row`).
@@ -71,25 +76,41 @@ dimensional_rip_ii, dimensional_rip_iii, magnets
 The 5 original prototype Skills (Flask Toss, Cyber Sword, Machine Gun, Field Repair, Area Steal) now
 run from their CSV rows.
 
-### Unsupported (13): what each is waiting on
+Also supported now: **scrap_wall** (55 in total).
+
+### Unsupported (12): what each is waiting on
 | Skill | Missing |
 |---|---|
 | hush_sigil | `spawn(at)`, `projectile(..., path: wave, accel)`, `damage(n, once per enemy)` |
 | vine_wave | `spawn(at)`, `projectile(..., path: wave)`, `trail(...)`, `damage(n, once per enemy)` |
-| isotope_vial | `status:radiation`, `terrain(irradiated, ...)` (Irradiated panel is still *proposed*) |
-| scrap_wall | `obstacle(hp, panel)` |
+| isotope_vial | `terrain(irradiated, ...)` (Irradiated panel is still *proposed*; Radiation itself is built now) |
 | whetstone | `rider(...)` |
 | tracer_rounds | `rider(...)` |
 | heavy_grip | `rider(...)`, `buff(damage, mult)` |
 | hexed_rounds | `rider(...)` |
 | guard_stance | `rider(...)` |
-| spotter_drone | `summon(drone, ...)`, `every(s)` |
-| patch_drone | `summon(drone, ...)`, `every(s)` |
+| spotter_drone | `summon(drone, ...)` for Eli (only enemy summons are built), `every(s)` |
+| patch_drone | `summon(drone, ...)` for Eli (only enemy summons are built), `every(s)` |
 | berserk_spores | `status:berserk` (needs enemy AI that picks allies/crystals as targets) |
 | battery_ram | `lock_on`, `charge_to`, `channel`, the `target:` part, melee weapon attacks as a payload |
 
 Biggest wins next: **rider** (5 Skills), **summon + every** (2 Skills, and the planned drone theme),
 **spawn + wave path + once per enemy** (2 Skills).
+
+## Enemies (run stream)
+Every batch-1 enemy and both bosses run from data: `enemies.csv` (stats) + `scripts/enemies/enemy_ai.gd`
+(movement and attacks in the block language). Guide and full block list: `design/run-and-enemies.md`.
+
+| Built for enemies | Notes |
+|---|---|
+| Movement patterns | `still, rail, loop, teleport, hop, wander, track_row, burrow, drift, crawl, mirror` + options (tell, diag, far, cols...) |
+| Triggers | `every(s or a-b s, options)`, `on_death`, `on_move`; options `eli_in_row, eli_within n, on_neutral, needs <terrain>, arrived, passive, once, first s` |
+| Targeting | `at=eli` (area, shape, column, lob, row), `col N`, `ally_lowest_hp`, `panels(type or owner)` |
+| Shapes | `shape(2 tall)`, `shape(2x2)`, `rows(...)`, `row(at=eli, cols a-b)` |
+| Delivery | `row_sweep(first, gap): ...` (one safe row), `tell(s)`, `recover(s)`, `wait(s)`; `delay` warnings now have styles (hit, lane, shadow, safe, steal, move) |
+| Board | enemy `steal_columns(deny/claim, cols, s, until obstacle)` (cancels Eli's steals and claims on columns 3-7), `obstacle(..., ally, max n)` |
+| Other | `dash(to col N / to front, s per panel)`, `return`, `summon(id, n, where, max n)`, `die`, `melee`, immunities (`immune` list), interrupt (Stun/Sleep during a warning cancels the attack), boss phases (`on_hp_below` as `phases` + `below`), stances (`alternate`), the Facsimile's `skill_hand`, `mirror` movement |
+| Not built | Facsimile's Final Draft (Hard, 10%); Glintcrow's second attack (still an open design question); `delay(s, interruptible)` (only needed by the cut crystal hunt) |
 
 ## Weapons
 | Supported (11) | buster, longsword, needle_rifle, ward_carbine, pulse_lance, mono_edge, ember_wand, rune_lobber, frost_sickle, hand_crossbow, hatchet |

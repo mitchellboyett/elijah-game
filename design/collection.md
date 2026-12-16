@@ -103,6 +103,14 @@ The other options below are parked for later polish.
 
 ## Collection screen (decided)
 - Every collectible (Skill, weapon, armor piece, module) is a **Card** with a unique ID.
+- **Display IDs** (Claude's pick for the format): a prefix for the sheet plus 4 digits,
+  `SK-0006` (Skills, `skills.csv`), `WP-0001` (weapons, `weapons.csv`), `AR-0001` (armor,
+  `armor.csv`), `MD-0001` (modules, `modules.csv`). The number is the row's position in its
+  sheet, counting **every** row with an id whatever its status, so a card keeps its number when it
+  gets approved. Starters count too (the Buster is `WP-0001`, the Longsword `WP-0002`).
+  **Add new rows at the end of a sheet**: inserting or deleting a row renumbers every row after it.
+  (If that becomes a problem, a fixed `number` column in each sheet would lock them.)
+  Code: `scripts/ui/card_db.gd`.
 - A Card does **not** appear in the Collection until it has been collected once. Undiscovered
   cards are hidden, not shown as silhouettes.
 - Each entry shows the card, its name and ID, and **all 10 color symbols**. Colors the player

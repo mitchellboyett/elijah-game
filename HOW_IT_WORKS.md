@@ -17,6 +17,98 @@ Press **F5** in Godot (or the ▶ Play button) to run it.
 The F1-F4 keys are only for testing the sprite colours and animations. Turn them off with
 `DEBUG_ART_KEYS` at the top of `scripts/player.gd`.
 
+## Menus and the save file
+Pressing **F5** now opens the **main menu** (`scenes/ui/main_menu.tscn` is the project's main
+scene). From there: **Start run** → Loadout → Teleport starts a run (through `RunManager`);
+**Collection**; **Settings**; **Quit**. Records is "coming soon". The full flow and rules are in
+`design/architecture-v1.md` and `design/ui-menus.md`.
+
+### Menu controls
+| Do this | Keyboard | Controller | Mouse |
+|---|---|---|---|
+| Move between buttons | Arrow keys (Tab / Shift+Tab too) | D-pad or left stick | hover |
+| Press the selected button | Enter or Space | A | click |
+| Back (or close a pop-up) | Esc | B | the **< Back** button |
+
+These are Godot's built-in `ui_*` actions, separate from the battle controls, so rebinding a battle
+key never breaks the menus. The cyan outline shows which button is selected.
+
+### The screens
+| Screen | What it does |
+|---|---|
+| **Main menu** | Title, Eli on his teleporter pad, the buttons, and a footer with credits, decks open (x / 5) and difficulties cleared. Esc jumps to Quit instead of quitting. |
+| **Loadout** | Left: the 5 armor slots + module. Centre: Eli dressed in the loadout (live, accent colours included), with HP and tech/magic item counts. Right: ranged + melee weapon, tech + magic colour, the active deck and **Edit deck**. Header: 3 saved loadouts (load / save / rename). Bottom: difficulty and **Teleport**. |
+| **Deck edit** | 5 deck slots (1 = Starter, 2 open, 3-5 unlock by clearing Easy / Normal / Hard). Left: the deck, sorted by cooldown, with - / +. Right: your Skills with search and filters (Run colors / All colors, family, rarity) and **+ Add**. Footer: Rename, **Use this deck**. `*` on a tab = the deck your next run uses. |
+| **Collection** | Tabs All / Skills / Weapons / Armor / Modules. Only cards you've collected show up. Each entry: name, display ID, rarity pips, all 10 colour symbols (grey = not owned; gold frame = all 10 owned). The detail panel lists copies per colour and **Recolor a spare copy** for credits. |
+| **Settings** | Only **Controls** works: every battle action with 2 keys and 1 controller button. Press a binding, then the new key. Esc cancels, Delete clears, a mouse click or 5 seconds also cancels. A `!` marks a key used by two actions. **Reset to defaults** puts everything back. |
+
+### Rules the screens enforce
+- Tech gear must be owned in the **tech colour** and magic gear in the **magic colour**; colourless
+  gear (human weapons, the Buster and Longsword) always fits. Pickers only list cards you own; ones
+  that don't fit are greyed out with the reason.
+- **Changing a run colour takes off every card of the old colour** (Mitch's rule): all gear of that
+  side, and deck Skills you don't also own in the other run colour. A pop-up lists what comes off first.
+- A deck holds 20 Skills, max 2 copies each, and only Skills you own in one of the two run colours.
+  The deck stores Skill ids only, so a Skill counts as whichever run colour you own it in.
+- **Teleport** stays greyed out until the active deck has 20 playable Skills.
+- Recolouring: a spare copy is a 2nd+ copy of gear or a 3rd+ copy of a Skill. Costs 100 / 250 / 500
+  / 1000 credits by rarity; turning it gold costs 50% more.
+- Every change saves straight away; there's no "save" button.
+
+### Display IDs
+Every card shows an ID like `SK-0006`: `SK` Skills, `WP` weapons, `AR` armor, `MD` modules, then
+the row's position in its sheet (counting every row, approved or not). So **add new rows at the
+end of a sheet**; inserting or deleting a row in the middle renumbers everything after it.
+
+### The save file (`scripts/game_state.gd`, the `GameState` autoload)
+`GameState` is an **autoload**: Godot creates it before the first screen and keeps it for the whole
+session, so any script can use `GameState.credits`, `GameState.add_card(...)` and so on. It's listed
+in **Project > Project Settings > Globals > Autoload** and must stay **above** `RunManager`.
+- Progress (credits, cards owned per colour, the 5 decks, the loadout, saved loadouts, cleared
+  difficulties) is saved as readable JSON in `user://save.json`.
+- Key bindings are saved separately in `user://settings.cfg`, so deleting the save keeps your controls.
+- Where is `user://`? In Godot: **Project > Open User Data Folder**. On Windows it's
+  `%APPDATA%\Godot\app_userdata\<project name>\`. **Delete `save.json` to start a new game.**
+- **`DEBUG_UNLOCK_ALL` is `true` for now** (top of `game_state.gd`): every approved card is owned in
+  2-3 colours (Skills x3, gear x2, so recolouring can be tried) and you get 5000 credits. Set it to
+  `false` for real play; cards it already gave stay in the save until you delete `save.json`.
+- A new game owns the Buster and Longsword, the starter armor and the Fire Module (one copy each in
+  the new-game run colour), and a premade **Starter** deck: 2 copies of the first 10 playable
+  common Skills in `skills.csv`.
+- GameState also registers the battle's input actions at startup (including the new `pause`
+  action: Esc / Start) with your saved bindings. `battle.gd` skips actions that already exist, so
+  these win. Note: by default **Pause and Restart both use Start** on a controller (the contract
+  asked for both), so Settings shows them with a `!` until one is changed.
+
+### Menu files
+| File | What it does |
+|---|---|
+| `scenes/ui/*.tscn` | One scene per screen. Each is a single Control node; its script builds the buttons and panels in code (so every line can be read and commented). |
+| `scripts/game_state.gd` | The `GameState` autoload: save/load, the collection, decks, loadout and presets, recolouring, key bindings. |
+| `scripts/ui/ui_screen.gd` | Shared base for every screen (`extends UiScreen`): background, Esc/B = back, toasts, switching screens, putting focus back after a list is rebuilt. |
+| `scripts/ui/ui_theme.gd` | The menu look: colours, font sizes and the shared Theme (buttons, panels, labels, text boxes). |
+| `scripts/ui/ui_modal.gd` | Pop-ups: pickers, yes/no questions, rename boxes. Keeps controller focus inside the pop-up while it's open. |
+| `scripts/ui/card_db.gd` | One list of every card (Skills, weapons, armor, modules) in the same shape, with display IDs. |
+| `scripts/ui/card_widgets.gd` | Builds the "card" buttons (colour tile, text lines, rarity pips) and the 10-colour strip. |
+| `scripts/ui/color_symbol.gd` | Draws a colour tile with its symbol (Surge, Unwind, Crown...) as a tiny 9x9 pixel picture written in text. |
+| `scripts/ui/rarity_pips.gd` | Draws 1-4 small diamonds for rarity. |
+| `scripts/ui/eli_preview.gd` | Eli on the teleporter pad, using the battle's `EliSprite`, dressed from the loadout. |
+| `scripts/ui/main_menu.gd`, `loadout.gd`, `deck_edit.gd`, `collection.gd`, `settings.gd` | One script per screen. |
+| `art/ui/fonts/` | Drop a pixel font here as `pixel_font.ttf` and every menu uses it. |
+
+### Easy things to tweak (menus)
+- **Menu colours and font sizes:** constants at the top of `scripts/ui/ui_theme.gd`.
+- **Pixel font:** put a `.ttf` in `art/ui/fonts/pixel_font.ttf`. Until then the menus use Godot's
+  built-in font with smoothing off.
+- **Colour symbols:** the 9x9 text pictures in `SYMBOLS` at the top of `scripts/ui/color_symbol.gd`
+  (`#` = pixel, `+` = faint pixel). Never draw a diamond (that's the rarity shape).
+- **Recolour costs, deck size, max copies, starter gear, new-game colours, Eli's base HP, how many
+  Skills the Starter deck uses, number of saved loadouts:** constants at the top of `scripts/game_state.gd`.
+- **Difficulty text on the loadout screen:** `DIFFICULTY_INFO` in `scripts/ui/loadout.gd`.
+- **Default key bindings:** `DEFAULT_KEYS` / `DEFAULT_PADS` in `scripts/game_state.gd`.
+- **How long Settings waits for a key:** `LISTEN_SECONDS` in `scripts/ui/settings.gd`.
+- **Debug unlock:** `DEBUG_UNLOCK_ALL` and `DEBUG_CREDITS` in `scripts/game_state.gd`.
+
 ## The big idea: content is data
 **Skills** (the moves Eli plays from his hand of 3) and weapons are no longer written in code. They're
 rows in the spreadsheets in `design/content/`.
@@ -61,7 +153,9 @@ and what each unsupported Skill is waiting for is in `design/pipeline-status.md`
 ## The files
 | File | What it does |
 |---|---|
-| `scenes/main.tscn` | The scene Godot opens. It holds one node that runs `battle.gd`. |
+| `scenes/battle.tscn` | One battle (one round of a run). It holds one node that runs `battle.gd`. Godot now opens the main menu first (`scenes/ui/main_menu.tscn`); press F6 on this scene to jump straight into a quick Easy run. |
+| `scripts/run_manager.gd` | The **RunManager** autoload: rounds, bosses, healing, rewards, results. Full guide: `design/run-and-enemies.md`. |
+| `scripts/enemies/` | The enemy system: `enemy_ai.gd` (each enemy's moves and attacks as data), `enemy_moves.gd`, `enemy_look.gd` (placeholder drawing), `obstacle.gd` (crates, pylons, crystals). See `design/run-and-enemies.md`. |
 | `scripts/battle.gd` | The referee: draws the board and HUD, spawns Eli and the enemy, runs the Skill hand, and owns the board (column/panel ownership, cracked and broken panels, terrain). |
 | `scripts/content.gd` | Reads the CSV sheets in `design/content/` and prepares Skills and weapons. |
 | `scripts/effect_parser.gd` | Turns `effects` text into steps. Knows the grammar, not what blocks mean. |
@@ -256,3 +350,13 @@ Pillow: `pip install pillow`). Run `python tools/make_placeholder_sheets.py` to 
 **it overwrites the sheets it makes**, so don't run it once real art is in those files. The body
 placeholder is Mitch's prototype drawing at true size (`art/eli/reference/eli_prototype_38x65.png`),
 nudged a little per frame so each animation looks different.
+
+## The run and the enemies (short version)
+The full beginner guide is `design/run-and-enemies.md`. In short:
+- **Teleport** on the Loadout screen starts a run (`RunManager.start_run`). Each round loads
+  `scenes/battle.tscn` with a random preset scene for that difficulty and round.
+- **Esc / Start** pauses (Resume / Quit run). **R** restarts the current round (debug only).
+- A round banner shows "ROUND n / total"; after a win Eli heals (Easy/Normal), gets credits and
+  maybe a card; boss rounds use the Repossessor and Facsimile.
+- Enemies are data: each one's moves and attacks are written with building blocks in
+  `scripts/enemies/enemy_ai.gd`; stats come from `design/content/enemies.csv`.

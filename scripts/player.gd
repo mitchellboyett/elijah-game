@@ -18,15 +18,21 @@ const SKILL_BUSY_TIME := 0.2  # Eli can't act for this long after playing a Skil
 ## Charged panels: weapons attack faster (from Live Wire's review notes).
 const CHARGED_RANGED_RATE := 2.0   # +100% fire rate
 const CHARGED_MELEE_RATE := 1.5    # +50% fire rate
+## Slow on Eli: he moves one panel per press, so Slow instead makes him wait
+## between steps: this many seconds per 100% of Slow (Slow 30% -> 0.24s).
+const SLOW_STEP_GAP_PER_PCT := 0.8
 
 # ---- Loadout ----
+# In a run these are replaced by the loadout from the Loadout screen (see
+# apply_loadout, called by battle.gd with RunManager.loadout). The values
+# below are only used if there is none.
 # Weapon ids are rows in design/content/weapons.csv. Try e.g. "needle_rifle",
 # "ember_wand", "hand_crossbow" (ranged) or "pulse_lance", "frost_sickle",
 # "hatchet" (melee). Unsupported or wrong-type ids fall back to the starters.
 var ranged_weapon := "buster"
 var melee_weapon := "longsword"
-var module := "fire"                                                 # Modules.DATA ("" = none)
-var armor := ["visor_helmet", "ground_greaves", "carbon_amulet"]  # Armor.DATA
+var module := "fire"                                                 # modules.csv id ("" = none)
+var armor := ["visor_helmet", "ground_greaves", "carbon_amulet"]  # armor.csv ids
 # The run's two colours (CardColors.ORDER): tech gear shows the tech colour on
 # its accents, magic gear the magic colour. "gold" turns those items fully gold.
 var tech_color := "teal"
@@ -48,6 +54,31 @@ var attack_cooldown := 0.0   # shared by both weapons: one attack at a time
 var busy_time := 0.0         # while > 0, Eli is mid-action and can't act
 var swing_show := 0.0        # > 0 while the melee swing is drawn
 var eli_sprite: EliSprite    # the layered sprite (see eli_sprite.gd)
+var step_gap := 0.0          # > 0 = Slowed and must wait before the next step
+
+
+## Puts on a loadout from the Loadout screen (GameState.loadout's shape):
+##   {armor: {helmet: id, breastplate: id, greaves: id, boots: id, amulet: id},
+##    ranged: id, melee: id, module: id, tech_color: name, magic_color: name}
+## Empty ids ("") mean nothing in that slot. Call it before adding Eli to the
+## board, because _ready works out his max HP from the armor.
+func apply_loadout(loadout: Dictionary) -> void:
+	ranged_weapon = String(loadout.get("ranged", ranged_weapon))
+	melee_weapon = String(loadout.get("melee", melee_weapon))
+	module = String(loadout.get("module", module))
+	tech_color = String(loadout.get("tech_color", tech_color))
+	magic_color = String(loadout.get("magic_color", magic_color))
+	var armor_slots = loadout.get("armor", null)
+	if armor_slots is Dictionary:
+		armor = []
+		for slot in armor_slots:
+			var id := String(armor_slots[slot])
+			if id == "":
+				continue
+			if Content.armor().has(id) or Armor.DATA.has(id):
+				armor.append(id)
+			else:
+				push_warning("Player: no approved armor '%s'; slot %s left empty" % [id, slot])
 
 
 func _ready() -> void:
@@ -77,6 +108,7 @@ func _process(delta: float) -> void:
 		return
 	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
 	busy_time = maxf(busy_time - delta, 0.0)
+	step_gap = maxf(step_gap - delta, 0.0)
 	_handle_movement()
 	_handle_melee()
 	_handle_ranged(delta)
@@ -96,20 +128,39 @@ func _handle_movement() -> void:
 	elif Input.is_action_just_pressed("move_down"):
 		dir = Vector2i.DOWN
 	if dir != Vector2i.ZERO:
+		if step_gap > 0.0:
+			return   # Slowed: still catching his breath from the last step
 		if step(dir):  # one panel per press (ice may slide him one more)
 			_play_anim("step")
+			if has_status("slow"):
+				step_gap = float(statuses["slow"].get("pct", 0.0)) * SLOW_STEP_GAP_PER_PCT
 
 
 ## Adds up (for "max_hp") or multiplies (for "_mult" stats) a bonus across all armor.
+## Reads armor.csv (max_hp, perk_stat, perk_value); armor.gd is the fallback for
+## a piece with no CSV row.
 func armor_bonus(stat: String, base: float) -> float:
 	var value := base
 	for id in armor:
-		var piece: Dictionary = Armor.DATA[id]
-		if piece.has(stat):
-			if stat.ends_with("_mult"):
-				value *= piece[stat]
-			else:
-				value += piece[stat]
+		var row: Dictionary = Content.armor().get(id, {})
+		var amount := 0.0
+		var has_it := false
+		if not row.is_empty():
+			if stat == "max_hp":
+				amount = String(row.get("max_hp", "0")).to_float()
+				has_it = true
+			elif String(row.get("perk_stat", "")) == stat:
+				amount = String(row.get("perk_value", "0")).to_float()
+				has_it = true
+		elif Armor.DATA.has(id) and Armor.DATA[id].has(stat):
+			amount = float(Armor.DATA[id][stat])
+			has_it = true
+		if not has_it:
+			continue
+		if stat.ends_with("_mult"):
+			value *= amount
+		else:
+			value += amount
 	return value
 
 
@@ -160,8 +211,8 @@ func modify_incoming_damage(amount: int, kind: String) -> int:
 ## Called by the battle whenever one of Eli's attacks lands. This is where
 ## the module adds its effect, so it works for weapons and Skills alike.
 func on_dealt_hit(target) -> void:
-	if module == "":
-		return
+	if module == "" or not Modules.DATA.has(module):
+		return   # no module, or one whose effect isn't built yet (see modules.gd)
 	var m: Dictionary = Modules.DATA[module]
 	if m.has("burn_damage"):
 		target.apply_burn(m["burn_damage"], m["burn_tick"], m["burn_duration"])
