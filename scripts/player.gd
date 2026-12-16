@@ -310,7 +310,7 @@ func _update_sprite() -> void:
 	# Blink while invulnerable, but only during the fight: the killing hit and
 	# a win can leave invuln_time running, and blinking would hide most of the
 	# defeat / teleport_out animation.
-	var blinking := is_blinked_out() and battle.is_running()
+	var blinking: bool = is_blinked_out() and battle.is_running()   # typed: `battle` has no declared type, so Godot cannot infer it
 	eli_sprite.visible = eli_sprite.has_body() and not blinking
 	# modulate multiplies every pixel's colour: above 1 brightens (hit flash),
 	# a blue tint shows Freeze.
