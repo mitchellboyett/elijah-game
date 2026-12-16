@@ -9,13 +9,13 @@ Decisions from Mitch are marked **(decided)**. Everything else is a proposal.
   They don't count toward the 180 weapons.
 
 ## Getting new gear (decided)
-1. **After each fight:** a low, fixed chance to unlock a piece of gear or a card. The chance
+1. **After each fight:** a low, fixed chance to unlock a piece of gear or a Skill. The chance
    grows with the round number and the difficulty.
 2. **Mystery crystals:** sometimes a crystal spawns on the board during a fight. It breaks after
    **3 hits in total**, from Eli or enemies (Berserk enemies can hit it too). Lingering damage
    counts: each tick of poison, lava, burn and similar terrain or effects is a hit. No enemy
    targets crystals on purpose (decided). If it survives
-   until Eli wins, he gets its gear or card.
+   until Eli wins, he gets its gear or Skill.
 3. **Currency:** can drop after fights, and is always awarded for beating mini bosses and
    final bosses.
 
@@ -23,18 +23,18 @@ Decisions from Mitch are marked **(decided)**. Everything else is a proposal.
 Runs are 10 / 15 / 20 rounds (Easy / Normal / Hard). Each round's board is drawn at random from
 one shared pool, with no repeats inside a run, so the pool needs at least 20 boards.
 
-## Card deck (decided)
-- 20 cards per deck, built on the customization screen.
-- At most 2 copies of the same card.
+## Skill deck (decided)
+- 20 Skills per deck, built on the customization screen.
+- At most 2 copies of the same Skill.
 
 ## Colors (decided)
-- Every weapon, armor piece, module and card has one of **10 border colors**.
+- Every weapon, armor piece, module and Skill has one of **10 border colors**.
 - Armor, modules and weapons are labeled and themed **tech** or **magic**.
   **Human** weapons have no color, so they work with any loadout, but they're generally weaker.
 - On the customization screen the player picks **2 colors: one for tech items, one for magic items**.
   - Tech gear must match the tech color; magic gear must match the magic color.
-  - Cards aren't tech or magic. The deck can use cards of either chosen color.
-- **Duplicates (decided):** getting a 2nd copy of an item, or a 3rd copy of a card, in a color
+  - Skills aren't tech or magic. The deck can use Skills of either chosen color.
+- **Duplicates (decided):** getting a 2nd copy of an item, or a 3rd copy of a Skill, in a color
   you already own lets you change its color for currency:
 
 | Rarity | Recolor cost | Gold recolor cost (+50%) |
@@ -47,11 +47,11 @@ one shared pool, with no repeats inside a run, so the pool needs at least 20 boa
 ### The 10 colors (decided)
 Red, orange, gold, green, teal, blue, violet, pink, white, black.
 
-**Gold is special:** gold items and cards drop a bit less often, cost 50% more to recolor into,
+**Gold is special:** gold items and Skills drop a bit less often, cost 50% more to recolor into,
 and have a faint shimmer on the item card.
 
 **Scale:** each item can exist in 10 colors, so there are about 5,350 gear variants
-(535 items x 10), plus 2,000-2,500 card variants.
+(535 items x 10), plus 2,000-2,500 Skill variants.
 
 ### Color symbols (draft, waiting for Mitch's review)
 Every color has a symbol on the border, so colorblind players (about 1 in 12 men) can tell colors
@@ -76,15 +76,15 @@ associations instead of showing a literal thing (no flame for red, no leaf for g
 - Can the tech and magic color be the same?
 - Do starter weapons ever get colors?
 
-## Card rarity and variants (decided)
-- Cards have rarity too: common, uncommon, rare, legendary (shown with the same rarity pips).
-- A common card can have stronger **variants** at higher rarities, named with Roman numerals:
+## Skill rarity and variants (decided)
+- Skills have rarity too: common, uncommon, rare, legendary (shown with the same rarity pips).
+- A common Skill can have stronger **variants** at higher rarities, named with Roman numerals:
   e.g. **Stage Break** (common: breaks 3 panels straight ahead for 20s), **Stage Break II**
   (uncommon: a 2x3 area ahead), **Stage Break III** (rare: a 3x3 area ahead).
 - Variants keep the same idea with a bigger effect and a slightly longer cooldown
   (usually +1 to 2 seconds).
-- Not every card has variants; some uncommon/rare/legendary cards stand alone.
-- 330 cards: 150 common, 80 uncommon, 60 rare, 40 legendary. Design rules: `card-design.md`.
+- Not every Skill has variants; some uncommon/rare/legendary Skills stand alone.
+- 330 Skills: 150 common, 80 uncommon, 60 rare, 40 legendary. Design rules: `card-design.md`.
 
 ## Showing rarity
 **Decided: rarity pips**, 1 to 4 small diamonds on the item's name plate

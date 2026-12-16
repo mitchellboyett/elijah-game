@@ -864,7 +864,7 @@ T("haunted_cargo3", "stealth", "gloam, isotope, isotope", rules="adj 1 2",
   note="The two haulers touch: pop one for a chain blast that hits the Gloam even while it's stealthed.")
 T("leyleech_late", "neutral pressure", "leyleech:neutral, hydraling|isotope|picket, " + late_x("leyleech"),
   names=["Leyline Feast", "Drinking Hole", "Watering Hole", "Wellspring"],
-  note="Leyleech heals in the middle while {s1} keeps Eli busy: Area Steal or Deny cards turn this fight around.")
+  note="Leyleech heals in the middle while {s1} keeps Eli busy: Area Steal or Deny Skills turn this fight around.")
 
 # ----- Late 4-enemy scenes (two types only) -----
 T("hot_zone", "column ownership", "picket, isotope, isotope, isotope", rules="adj 1 2",

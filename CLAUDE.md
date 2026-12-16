@@ -12,9 +12,10 @@ to the next board.
 
 **Naming (decided, updated):** every collectible is a **Card**: Skills, weapons, armor and modules
 are all Cards, each with a unique ID (shown as `SK-0006`, `WP-0001`, `AR-0045`, `MD-0001`; the
-prefixes are Claude's pick). **Skills** are the Cards played mid-battle. Careful: in the code and
-sheets today, `cards.csv` / `cards.gd` hold **Skills only** (a rename to `skills` is planned). Ids
-must stay unique across every content sheet.
+prefixes are Claude's pick). **Skills** are the Cards played mid-battle; their sheet and code are
+`design/content/skills.csv` and `scripts/skills.gd` (class `Skills`). "Card" is only the umbrella
+term: in code and docs, say "Skill" when you mean the battle ones. Ids must stay unique across
+every content sheet.
 
 **First release is a roguelike**, focused on collectibles, combat and roguelike progression.
 The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dialogue) yet.
@@ -22,7 +23,7 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
 ## Run structure
 1. **Loadout screen:** pick and customize Eli: 5 armor pieces (helmet, breastplate, greaves, boots,
    amulet; no gauntlets, Eli's arms stay visible), 2 weapons (one ranged, one melee),
-   1 module, a 20-card deck (max 2 copies of a card), and 2 colors (one for tech gear, one
+   1 module, a 20-Skill deck (max 2 copies of a Skill), and 2 colors (one for tech gear, one
    for magic gear).
 2. **Pick a difficulty** (3 tiers). The difficulty sets the run length and healing:
 
@@ -39,7 +40,7 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
    plus any helpers). Each round's board is **drawn at random from a shared pool** (no repeats
    within a run; the pool needs at least 20 boards so Hard never repeats).
 4. Each round's board may roll **board effects** (see `design/board-effects.md`).
-5. **Rewards:** a small chance to unlock gear/cards after each fight, mystery crystals that
+5. **Rewards:** a small chance to unlock gear/Skills after each fight, mystery crystals that
    pay out if they survive the fight, and currency. Details: `design/collection.md`.
 
 ## Collection rules (see `design/collection.md`)
@@ -47,14 +48,14 @@ The story-driven RPG comes later; don't build RPG systems (overworld, NPCs, dial
   replaced by unlocks; not counted in the 180 weapons.
 - 10 border colors. Armor, modules and tech/magic weapons are labeled `tech` or `magic` and must
   match the color chosen for that side. Human weapons have no color, fit any loadout, and are
-  generally weaker. Cards have colors but no tech/magic label.
+  generally weaker. Skills have colors but no tech/magic label.
 - Colors: red, orange, gold, green, teal, blue, violet, pink, white, black. Gold drops less
   often, costs 50% more to recolor, and shimmers. Each color has a symbol (see collection.md).
 - **Color never shows rarity.** Rarity = rarity pips: 1-4 small diamonds on the name plate.
   Color symbols never use a diamond shape.
 
-## Cards
-Every card stays playable all game; rarer cards feel clearly stronger (drawbacks optional and light). Rules and references: `design/card-design.md`.
+## Skills
+Every Skill stays playable all game; rarer Skills feel clearly stronger (drawbacks optional and light). Rules and references: `design/card-design.md`.
 
 ## Status effects
 26 decided statuses (incl. Radiation) in `design/status-effects.md`. Content uses only those.
@@ -65,10 +66,10 @@ Every card stays playable all game; rarer cards feel clearly stronger (drawbacks
   Some enemies can't use the neutral columns.
 - Eli moves exactly one panel per press. Enemies may move in unusual patterns.
 - Eli's two weapons share one attack timer: only one attacks at a time.
-- Cards are played mid-battle from a hand of 3. Each card has its own cooldown,
-  set by its strength. A played card's slot refills after that cooldown.
+- Skills are played mid-battle from a hand of 3. Each Skill has its own cooldown,
+  set by its strength. A played Skill's slot refills after that cooldown.
 - Column ownership can change mid-battle (e.g. Area Steal).
-- **Real-time** (decided): no pause to pick cards.
+- **Real-time** (decided): no pause to pick Skills.
 - **Claiming** (decided): claiming enemy panels doesn't make them Eli's; it turns them **neutral**,
   growing the neutral zone into the enemy's side. Neutral panels can be cracked.
 
@@ -78,7 +79,7 @@ Every card stays playable all game; rarer cards feel clearly stronger (drawbacks
 | Armor | 275 | 55 each: helmet, breastplate, greaves, boots, amulet | 25 | 15 | 10 | 5 |
 | Weapons | 180 | 60 each: magic, tech, human (mix of melee and ranged) | 26 | 16 | 12 | 6 |
 | Modules | 80 | n/a | 40 | 20 | 12 | 8 |
-| Cards | 330 | unique effects; commons can have stronger II/III/IV variants (see `design/card-design.md`) | 150 | 80 | 60 | 40 |
+| Skills | 330 | unique effects; commons can have stronger II/III/IV variants (see `design/card-design.md`) | 150 | 80 | 60 | 40 |
 | Enemies | 71 | 25 Clunks, 25 Amalgamites, 12 mini bosses (4 per difficulty), 9 final bosses (3 per difficulty) | | | | |
 
 Rarity counts are **per armor slot** and **per weapon family**.
@@ -88,15 +89,15 @@ Rarity counts are **per armor slot** and **per weapon family**.
 |---|---|
 | `scripts/`, `scenes/` | Godot 4.8 game code (GDScript, tabs for indentation) |
 | `design/` | Design docs and content sheets: the source of truth for content |
-| `design/content/*.csv` | One row per item/card/enemy. Agents add rows here before any code is written. Armor and modules have an `affinity` column (tech/magic). |
+| `design/content/*.csv` | One row per item/Skill/enemy (Skills are in `skills.csv`). Agents add rows here before any code is written. Armor and modules have an `affinity` column (tech/magic). |
 | `design/collection.md` | Unlocks, crystals, currency, colors, rarity display |
 | `design/ui-menus.md` | Main menu, loadout (teleporter) and deck edit screens; 5 saved deck slots |
 | `HOW_IT_WORKS.md` | Beginner-friendly guide to the code. Update it when you add files or systems. |
 | `.claude/agents/` | The project's specialist agents |
 
 ## Rules for everyone
-- **Data, not code, for content.** Items, cards and enemies are rows of data built from shared
-  effect building blocks (`design/effect-system.md`). A new card should almost never need new code.
+- **Data, not code, for content.** Items, Skills and enemies are rows of data built from shared
+  effect building blocks (`design/effect-system.md`). A new Skill should almost never need new code.
   If an idea needs a new building block, flag it rather than special-casing one item.
 - **Mitch is learning to code.** Keep code commented, simple and readable. Explain the why.
 - **Godot can't run in the cloud workspace.** Code can't be tested here, so write carefully,

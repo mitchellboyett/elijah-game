@@ -16,7 +16,7 @@ Facts below come from Mitch. Anything an agent proposes goes under **Proposals**
 - Fights happen **in person** in a futuristic world, not in a cyber world. Before a run Eli stands
   on a teleporter (the loadout screen); the run starts by teleporting him onto the first board,
   and after each round he teleports away to the next one.
-- In-game, cards are called **Skills**.
+- Every collectible is a **Card**; the Cards Eli plays in battle are called **Skills**.
 - Themes: rebellion, deception; doing the right things for the wrong reasons, and the wrong
   things for the right reasons.
 

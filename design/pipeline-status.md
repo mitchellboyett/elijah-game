@@ -9,11 +9,11 @@ How it works (beginner version): `HOW_IT_WORKS.md`. Code: `scripts/content.gd` (
 ## Summary
 | Sheet | Rows loaded (approved/implemented) | Fully supported | Waiting on blocks |
 |---|---|---|---|
-| `cards.csv` | 67 | 54 | 13 |
+| `skills.csv` | 67 | 54 | 13 |
 | `weapons.csv` | 12 | 11 | 1 (Sledge) |
 | `armor.csv`, `modules.csv` | 3 + 1 | only `affinity` is read (for Arc Conduit / Leyline Tap); perks still come from `armor.gd` / `modules.gd` | |
 
-The prototype deck is **one copy of every supported card** (change it with `TEST_DECK` in `scripts/cards.gd`).
+The prototype deck is **one copy of every supported Skill** (change it with `TEST_DECK` in `scripts/skills.gd`).
 Unsupported rows still load, print a warning naming the missing block, and are left out of the deck.
 
 ## Building blocks that are built
@@ -51,13 +51,13 @@ panel becomes **neutral**), `crack(panels)`, `break(panels, s)`, `terrain(type, 
 `shape(3 tall, at nearest enemy)`, `tiles_ahead(3)`) or a phrase (`self panel`, `landing panel`,
 `target panel`, `enemy front column`, `first enemy-side panel in your row`).
 
-### Movement, card economy, conditions
+### Movement, Skill economy, conditions
 `dash(n)` (negative = back; blocked by Ground and Root), `redraw(n)`, `charges(n)`, `overdrive(s)`,
-`buff(card_refill_rate, mult, s, already_recharging)` (only this buff), `copy_last_card(rarity only)`,
+`buff(skill_refill_rate, mult, s, already_recharging)` (only this buff), `copy_last_skill(rarity only)`,
 `chance(pct): ...`, `if_loadout(tech>=n): ...`, `per_loadout(tech/magic): ...`, `if_range(n): ...`,
 `charged(s): ...` (weapons).
 
-## Cards
+## Skills
 ### Fully supported (54)
 flask_toss, cyber_sword, machine_gun, field_repair, area_steal, stage_break, rail_spike, slug_round,
 pillar_strike, scrap_grenade, harpoon_pike, sky_rune, static_cross, ember_trail, lunge_strike,
@@ -68,11 +68,11 @@ tonic_flask, redline, frost_floor, live_wire, magma_seep, sunder, snare_net, sna
 steel_nerves, phase_shift, phase_shift_ii, phase_shift_iii, echo_chip, dimensional_rip,
 dimensional_rip_ii, dimensional_rip_iii, magnets
 
-The 5 original prototype cards (Flask Toss, Cyber Sword, Machine Gun, Field Repair, Area Steal) now
+The 5 original prototype Skills (Flask Toss, Cyber Sword, Machine Gun, Field Repair, Area Steal) now
 run from their CSV rows.
 
 ### Unsupported (13): what each is waiting on
-| Card | Missing |
+| Skill | Missing |
 |---|---|
 | hush_sigil | `spawn(at)`, `projectile(..., path: wave, accel)`, `damage(n, once per enemy)` |
 | vine_wave | `spawn(at)`, `projectile(..., path: wave)`, `trail(...)`, `damage(n, once per enemy)` |
@@ -88,8 +88,8 @@ run from their CSV rows.
 | berserk_spores | `status:berserk` (needs enemy AI that picks allies/crystals as targets) |
 | battery_ram | `lock_on`, `charge_to`, `channel`, the `target:` part, melee weapon attacks as a payload |
 
-Biggest wins next: **rider** (5 cards), **summon + every** (2 cards, and the planned drone theme),
-**spawn + wave path + once per enemy** (2 cards).
+Biggest wins next: **rider** (5 Skills), **summon + every** (2 Skills, and the planned drone theme),
+**spawn + wave path + once per enemy** (2 Skills).
 
 ## Weapons
 | Supported (11) | buster, longsword, needle_rifle, ward_carbine, pulse_lance, mono_edge, ember_wand, rune_lobber, frost_sickle, hand_crossbow, hatchet |
@@ -115,7 +115,7 @@ Buster and Longsword stay the default loadout (`scripts/player.gd`); change `ran
 | sky_rune | `...delay(1.4) + shape(cross, centered on its panel)...` | `enemy_side_random(1) + shape(cross, centered on its panel) + delay(1.4) + damage(35)` | Right now only the centre panel blinks before the cross lands; moving the shape before the delay telegraphs the whole cross |
 | area_steal | `steal_columns(deny neutral or claim front; 12s)` | fine | Only the `12s` is read; deny/claim is decided by the existing rule |
 | lunge_strike | `dash(-2)` | maybe `dash(back)` (return to start) | If the forward dash is blocked after 1 panel, `dash(-2)` ends 1 panel behind where Eli started |
-| patch_drone | `heal Eli(4)` | `self + heal(4)` | Not block syntax (card is unsupported anyway) |
+| patch_drone | `heal Eli(4)` | `self + heal(4)` | Not block syntax (Skill is unsupported anyway) |
 | battery_ram | `target: status:root(3s) + channel(3s): melee weapon attacks + ...` | rewrite once its blocks are designed | `target:` and `melee weapon attacks` aren't blocks |
 
 ## My picks where the design docs don't say (placeholders for Mitch)
@@ -136,9 +136,9 @@ Buster and Longsword stay the default loadout (`scripts/player.gd`); change `ran
 - **Ground** on Clunk: it can only move to a neighbouring panel instead of teleporting.
 - **Pull** only moves along the target's row and stops where it can't stand (so Clunk, which can't use
   neutral columns, can't be pulled past column 5).
-- **Redraw** puts the replaced cards at the bottom of the deck.
-- **Echo Chip** replays the card's effects; it never copies itself or other copy cards.
-- **All cards** lock Eli for 0.2s after playing (Machine Gun used to be 0.45s).
-- **Card colours** come from `family` (magic violet, tech cyan, human orange, neutral blue) until cards get a colour column.
+- **Redraw** puts the replaced Skills at the bottom of the deck.
+- **Echo Chip** replays the Skill's effects; it never copies itself or other copy Skills.
+- **All Skills** lock Eli for 0.2s after playing (Machine Gun used to be 0.45s).
+- **Skill colours** come from `family` (magic violet, tech cyan, human orange, neutral blue) until Skills get a colour column.
 - **Status icons** are short text labels under each fighter for now.
 - **Post-control immunity** (status-effects.md ground rule, proposed) is **not built**, so control effects can chain.

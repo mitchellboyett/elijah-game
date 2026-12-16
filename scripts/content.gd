@@ -6,7 +6,7 @@ extends RefCounted
 ## Only rows whose `status` is "approved" or "implemented" are loaded.
 ## Rows marked "idea" stay in the sheet but the game ignores them.
 ##
-## Cards and weapons also get their `effects` text parsed into steps
+## Skills and weapons also get their `effects` text parsed into steps
 ## (see effect_parser.gd) and checked against the building blocks that are
 ## built so far (see effect_runner.gd). Rows that use a block that isn't built
 ## yet still load, but are marked `supported = false` with a list of reasons,
@@ -19,8 +19,8 @@ extends RefCounted
 const CONTENT_DIR := "res://design/content/"
 const PLAYABLE_STATUSES := ["approved", "implemented"]
 
-## Placeholder colours until cards and weapons get a `color` column.
-## Cards are shown in their family's colour.
+## Placeholder colours until Skills and weapons get a `color` column.
+## Skills are shown in their family's colour.
 const FAMILY_COLORS := {
 	"magic": Color(0.75, 0.45, 1.0),
 	"tech": Color(0.35, 0.9, 1.0),
@@ -34,23 +34,24 @@ static var _sheets: Dictionary = {}   # sheet name -> { id -> row Dictionary }
 
 ## Loads every sheet the game uses right now. Safe to call more than once.
 static func load_all() -> void:
-	cards()
+	skills()
 	weapons()
 	armor()
 	modules()
 
 
-## All loaded cards (Skills), by id. Each row is the CSV row plus:
+## All loaded Skills (the Cards played mid-battle), by id, from skills.csv.
+## Each row is the CSV row plus:
 ##   cooldown (float), charges (int), color (Color), sections (parsed effects),
-##   supported (bool), unsupported (Array of reasons), copies_cards (bool).
-static func cards() -> Dictionary:
-	if not _sheets.has("cards"):
-		var rows := _load_sheet("cards")
+##   supported (bool), unsupported (Array of reasons), copies_skills (bool).
+static func skills() -> Dictionary:
+	if not _sheets.has("skills"):
+		var rows := _load_sheet("skills")
 		for id in rows:
-			_prepare_card(rows[id])
-		_sheets["cards"] = rows
+			_prepare_skill(rows[id])
+		_sheets["skills"] = rows
 		_report("Skill", rows)
-	return _sheets["cards"]
+	return _sheets["skills"]
 
 
 ## All loaded weapons, by id. Each row is the CSV row plus:
@@ -67,7 +68,7 @@ static func weapons() -> Dictionary:
 
 
 ## Armor and modules are only read for their `affinity` (tech/magic) for now,
-## so cards like Arc Conduit can count Eli's tech items. Their perks still come
+## so Skills like Arc Conduit can count Eli's tech items. Their perks still come
 ## from armor.gd and modules.gd until those move to the effect blocks too.
 static func armor() -> Dictionary:
 	if not _sheets.has("armor"):
@@ -131,19 +132,19 @@ static func read_csv(path: String) -> Array:
 
 # ---------------------------------------------------------------- preparing rows
 
-static func _prepare_card(row: Dictionary) -> void:
+static func _prepare_skill(row: Dictionary) -> void:
 	var family: String = String(row.get("family", "")).to_lower()
 	row["color"] = FAMILY_COLORS.get(family, Color.WHITE)
 	row["cooldown"] = maxf(String(row.get("cooldown", "")).to_float(), 0.5)
 	row["sections"] = EffectParser.parse(row.get("effects", ""))
 	row["charges"] = 1
-	row["copies_cards"] = false
+	row["copies_skills"] = false
 	for section in row["sections"]:
 		for step in section:
 			if step["block"] == "charges":
 				row["charges"] = maxi(int(EffectParser.arg_num(step, 0, 1.0)), 1)
-			if step["block"] == "copy_last_card":
-				row["copies_cards"] = true   # so Echo Chip never copies itself
+			if step["block"] == "copy_last_skill":
+				row["copies_skills"] = true   # so Echo Chip never copies itself
 	var reasons: Array = []
 	if String(row.get("effects", "")).strip_edges() == "":
 		reasons.append("effects column is empty")
@@ -227,7 +228,7 @@ static func _melee_reach(steps: Array) -> int:
 	return 1
 
 
-## Prints one warning per unsupported row, so it's clear why a card is missing.
+## Prints one warning per unsupported row, so it's clear why a Skill or weapon is missing.
 static func _report(kind: String, rows: Dictionary) -> void:
 	var ok := 0
 	for id in rows:

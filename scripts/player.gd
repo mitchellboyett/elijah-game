@@ -2,15 +2,15 @@ extends Fighter
 ## Eli. Moves exactly one panel per button press. Attacks with his ranged
 ## weapon (tap = normal shot; hold then release = charged shot, if the weapon
 ## has one) or his melee weapon. Only one of the two can attack at a time.
-## Also plays Skills (cards).
+## Also plays Skills (the Cards in his hand of 3).
 ##
-## What each weapon and card actually does comes from the content sheets and
+## What each weapon and Skill actually does comes from the content sheets and
 ## runs through the battle's EffectRunner; this file only handles buttons,
 ## timers and Eli's loadout.
 
 const HIT_INVULN := 0.8      # seconds of invulnerability after a hit
 const SWING_SHOW_TIME := 0.15
-const CARD_BUSY_TIME := 0.2  # Eli can't act for this long after playing a card
+const SKILL_BUSY_TIME := 0.2  # Eli can't act for this long after playing a Skill
 ## Charged panels: weapons attack faster (from Live Wire's review notes).
 const CHARGED_RANGED_RATE := 2.0   # +100% fire rate
 const CHARGED_MELEE_RATE := 1.5    # +50% fire rate
@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	_handle_movement()
 	_handle_melee()
 	_handle_ranged(delta)
-	_handle_cards()
+	_handle_skills()
 
 
 func _handle_movement() -> void:
@@ -127,7 +127,7 @@ func modify_incoming_damage(amount: int, kind: String) -> int:
 
 
 ## Called by the battle whenever one of Eli's attacks lands. This is where
-## the module adds its effect, so it works for weapons and cards alike.
+## the module adds its effect, so it works for weapons and Skills alike.
 func on_dealt_hit(target) -> void:
 	if module == "":
 		return
@@ -175,15 +175,16 @@ func _handle_melee() -> void:
 	swing_show = SWING_SHOW_TIME
 
 
-func _handle_cards() -> void:
-	if busy_time > 0.0 or not can_play_cards():
+func _handle_skills() -> void:
+	if busy_time > 0.0 or not can_play_skills():
 		return
 	for i in 3:
-		if Input.is_action_just_pressed("card_%d" % (i + 1)):
-			var id: String = battle.take_card(i)
+		# The input actions "skill_1".."skill_3" are set up in battle.gd.
+		if Input.is_action_just_pressed("skill_%d" % (i + 1)):
+			var id: String = battle.take_skill(i)
 			if id != "":
-				battle.runner.run_card(Cards.get_card(id), self, i)
-				busy_time = CARD_BUSY_TIME
+				battle.runner.run_skill(Skills.get_skill(id), self, i)
+				busy_time = SKILL_BUSY_TIME
 			return
 
 

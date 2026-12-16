@@ -2,7 +2,7 @@ extends Node2D
 ## battle.gd: runs one fight on the 8x4 board.
 ## It owns the board (who owns each panel, cracked/broken panels, terrain),
 ## the fighters, the Skill hand, hit effects and the HUD.
-## What cards and weapons DO is decided by effect_runner.gd, using data loaded
+## What Skills and weapons DO is decided by effect_runner.gd, using data loaded
 ## from design/content/*.csv (see content.gd). This file only provides the
 ## board-level tools the runner calls (push a fighter, crack a panel...).
 ## Everything is drawn with simple shapes for now; art comes later.
@@ -21,9 +21,9 @@ const KEY_BINDINGS := {
 	"move_down": [KEY_DOWN, KEY_S],
 	"buster": [KEY_Z, KEY_J],
 	"weapon": [KEY_X, KEY_K],
-	"card_1": [KEY_1, KEY_U],
-	"card_2": [KEY_2, KEY_I],
-	"card_3": [KEY_3, KEY_O],
+	"skill_1": [KEY_1, KEY_U],
+	"skill_2": [KEY_2, KEY_I],
+	"skill_3": [KEY_3, KEY_O],
 	"restart": [KEY_R],
 }
 const PAD_BINDINGS := {
@@ -33,9 +33,9 @@ const PAD_BINDINGS := {
 	"move_down": JOY_BUTTON_DPAD_DOWN,
 	"buster": JOY_BUTTON_A,
 	"weapon": JOY_BUTTON_B,
-	"card_1": JOY_BUTTON_X,
-	"card_2": JOY_BUTTON_Y,
-	"card_3": JOY_BUTTON_RIGHT_SHOULDER,
+	"skill_1": JOY_BUTTON_X,
+	"skill_2": JOY_BUTTON_Y,
+	"skill_3": JOY_BUTTON_RIGHT_SHOULDER,
 	"restart": JOY_BUTTON_START,
 }
 
@@ -65,7 +65,7 @@ const TERRAIN_COLORS := {
 	"ice": Color(0.75, 0.95, 1.0, 0.5),
 	"charged": Color(1.0, 0.95, 0.3, 0.45),
 }
-## Overdrive (Redline): cards played during it get this much of their cooldown.
+## Overdrive (Redline): Skills played during it get this much of their cooldown.
 const OVERDRIVE_COOLDOWN_MULT := 0.5
 
 enum Result { RUNNING, WON, LOST }
@@ -73,17 +73,17 @@ enum Result { RUNNING, WON, LOST }
 var result := Result.RUNNING
 var player: PlayerScript
 var enemies: Array[Fighter] = []
-var runner: EffectRunner   # runs card and weapon effects
+var runner: EffectRunner   # runs Skill and weapon effects
 
 # ---- The Skill hand ----
 var deck: Array = []
 var hand: Array = ["", "", ""]
 var slot_cooldown: Array = [0.0, 0.0, 0.0]      # seconds until each empty slot refills
-var slot_cooldown_max: Array = [1.0, 1.0, 1.0]  # that card's full cooldown, for the bar
+var slot_cooldown_max: Array = [1.0, 1.0, 1.0]  # that Skill's full cooldown, for the bar
 var slot_charges: Array = [1, 1, 1]             # plays left before the slot recharges (charges block)
 var slot_boost: Array = [1.0, 1.0, 1.0]         # refill speed multiplier (Overclock)
 var slot_boost_time: Array = [0.0, 0.0, 0.0]    # seconds the boost lasts
-var played_cards: Array = []                    # ids, oldest first (for copy_last_card)
+var played_skills: Array = []                   # ids, oldest first (for copy_last_skill)
 var overdrive_time := 0.0                       # > 0 while Overdrive is on (Redline)
 
 # Short-lived visual effects. Each entry is a small Dictionary.
@@ -132,7 +132,7 @@ func _ready() -> void:
 	clunk.died.connect(_on_enemy_died)
 	enemies.append(clunk)
 
-	deck = Cards.build_test_deck()
+	deck = Skills.build_test_deck()
 	deck.shuffle()
 	_refill_hand()
 
@@ -447,21 +447,21 @@ func add_field(cells: Array, duration: float, color: Color) -> void:
 	fields.append({"cells": cells.duplicate(), "time": duration, "color": color})
 
 
-# ---------------------------------------------------------------- Skills (cards)
+# ---------------------------------------------------------------- Skills (the hand of 3)
 
-## Called when Eli presses a card button. Returns the card id played, or "".
-## The slot starts recharging, unless the card still has charges left.
-func take_card(slot: int) -> String:
+## Called when Eli presses a Skill button. Returns the Skill id played, or "".
+## The slot starts recharging, unless the Skill still has charges left.
+func take_skill(slot: int) -> String:
 	if not is_running() or hand[slot] == "":
 		return ""
 	var id: String = hand[slot]
-	var card := Cards.get_card(id)
-	played_cards.append(id)
-	# charges(n): the card stays in the slot until its last charge is used.
+	var skill := Skills.get_skill(id)
+	played_skills.append(id)
+	# charges(n): the Skill stays in the slot until its last charge is used.
 	slot_charges[slot] -= 1
 	if slot_charges[slot] > 0:
 		return id
-	var cooldown: float = card.get("cooldown", 5.0)
+	var cooldown: float = skill.get("cooldown", 5.0)
 	if overdrive_time > 0.0:
 		cooldown *= OVERDRIVE_COOLDOWN_MULT
 	hand[slot] = ""
@@ -474,7 +474,7 @@ func take_card(slot: int) -> String:
 
 func _tick_hand(delta: float) -> void:
 	overdrive_time = maxf(overdrive_time - delta, 0.0)
-	# Each empty slot counts down the cooldown of the card played from it.
+	# Each empty slot counts down the cooldown of the Skill played from it.
 	for i in HAND_SIZE:
 		if hand[i] != "":
 			continue
@@ -484,29 +484,29 @@ func _tick_hand(delta: float) -> void:
 			speed = slot_boost[i]
 		slot_cooldown[i] -= delta * speed
 		if slot_cooldown[i] <= 0.0:
-			_draw_card(i)
+			_draw_skill(i)
 
 
 func _refill_hand() -> void:
 	for i in HAND_SIZE:
 		if hand[i] == "":
-			_draw_card(i)
+			_draw_skill(i)
 
 
-## Puts the next card from the deck into a slot (reshuffles when the deck runs out).
-func _draw_card(slot: int) -> void:
+## Puts the next Skill from the deck into a slot (reshuffles when the deck runs out).
+func _draw_skill(slot: int) -> void:
 	if deck.is_empty():
-		deck = Cards.build_test_deck()
+		deck = Skills.build_test_deck()
 		deck.shuffle()
 	if deck.is_empty():
-		return   # no playable cards at all (see the warnings in the Output panel)
+		return   # no playable Skills at all (see the warnings in the Output panel)
 	hand[slot] = deck.pop_back()
 	slot_cooldown[slot] = 0.0
-	slot_charges[slot] = int(Cards.get_card(hand[slot]).get("charges", 1))
+	slot_charges[slot] = int(Skills.get_skill(hand[slot]).get("charges", 1))
 
 
-## redraw(n): swap up to n other cards in the hand for new ones.
-## The old cards go to the bottom of the deck.
+## redraw(n): swap up to n other Skills in the hand for new ones.
+## The old Skills go to the bottom of the deck.
 func redraw_hand(count: int) -> void:
 	var replaced := 0
 	for i in HAND_SIZE:
@@ -515,18 +515,18 @@ func redraw_hand(count: int) -> void:
 		if hand[i] == "":
 			continue
 		var old: String = hand[i]
-		_draw_card(i)
+		_draw_skill(i)
 		deck.push_front(old)
 		replaced += 1
 
 
-## overdrive(s): cards played in the next s seconds get shorter cooldowns.
+## overdrive(s): Skills played in the next s seconds get shorter cooldowns.
 func start_overdrive(seconds: float) -> void:
 	overdrive_time = maxf(overdrive_time, seconds)
 
 
-## buff(card_refill_rate, mult, s, already_recharging): slots that are already
-## recharging refill `mult` times faster for `seconds`. The slot the buff card
+## buff(skill_refill_rate, mult, s, already_recharging): slots that are already
+## recharging refill `mult` times faster for `seconds`. The slot the buff Skill
 ## was played from doesn't count (it wasn't recharging yet).
 func boost_recharging_slots(mult: float, seconds: float, played_slot: int) -> void:
 	for i in HAND_SIZE:
@@ -535,15 +535,15 @@ func boost_recharging_slots(mult: float, seconds: float, played_slot: int) -> vo
 			slot_boost_time[i] = seconds
 
 
-## copy_last_card: the most recent card played with this rarity ("" = any),
-## skipping cards that copy cards themselves. Empty Dictionary = none.
-func find_recent_card(rarity: String) -> Dictionary:
-	for k in range(played_cards.size() - 1, -1, -1):
-		var card := Cards.get_card(played_cards[k])
-		if card.is_empty() or card.get("copies_cards", false):
+## copy_last_skill: the most recent Skill played with this rarity ("" = any),
+## skipping Skills that copy Skills themselves. Empty Dictionary = none.
+func find_recent_skill(rarity: String) -> Dictionary:
+	for k in range(played_skills.size() - 1, -1, -1):
+		var skill := Skills.get_skill(played_skills[k])
+		if skill.is_empty() or skill.get("copies_skills", false):
 			continue
-		if rarity == "" or String(card.get("rarity", "")).to_lower() == rarity:
-			return card
+		if rarity == "" or String(skill.get("rarity", "")).to_lower() == rarity:
+			return skill
 	return {}
 
 
@@ -660,7 +660,7 @@ func _draw_hud(font: Font, screen: Vector2) -> void:
 		Weapons.get_weapon(player.melee_weapon).get("name", "?"), mod_name]
 	draw_string(font, Vector2(0, 19), gear, HORIZONTAL_ALIGNMENT_RIGHT, 468, 10, ready_col)
 
-	# Skill hand (cards are called Skills on screen).
+	# Skill hand.
 	for i in HAND_SIZE:
 		var box := Rect2(12 + i * 154, 28, 148, 40)
 		draw_rect(box, Color(0.12, 0.13, 0.2))
@@ -673,15 +673,15 @@ func _draw_hud(font: Font, screen: Vector2) -> void:
 			draw_rect(Rect2(box.position + Vector2(6, 26), Vector2(136, 5)), Color(0.2, 0.2, 0.25))
 			draw_rect(Rect2(box.position + Vector2(6, 26), Vector2(136 * clampf(fill, 0.0, 1.0), 5)), Color(0.5, 0.8, 1.0))
 		else:
-			var card := Cards.get_card(id)
-			var color: Color = card.get("color", Color.WHITE)
+			var skill := Skills.get_skill(id)
+			var color: Color = skill.get("color", Color.WHITE)
 			draw_rect(box, color, false, 1.5)
-			var title := "[%d]  %s" % [i + 1, card.get("name", id)]
+			var title := "[%d]  %s" % [i + 1, skill.get("name", id)]
 			if slot_charges[i] > 1:
 				title += "  x%d" % slot_charges[i]
 			draw_string(font, box.position + Vector2(6, 16), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
-			draw_string(font, box.position + Vector2(0, 16), "CD %ds" % int(card.get("cooldown", 0.0)), HORIZONTAL_ALIGNMENT_RIGHT, 142, 8, Color(0.6, 0.65, 0.75))
-			draw_string(font, box.position + Vector2(6, 31), _shorten(card.get("text", ""), 34), HORIZONTAL_ALIGNMENT_LEFT, 136, 8, color)
+			draw_string(font, box.position + Vector2(0, 16), "CD %ds" % int(skill.get("cooldown", 0.0)), HORIZONTAL_ALIGNMENT_RIGHT, 142, 8, Color(0.6, 0.65, 0.75))
+			draw_string(font, box.position + Vector2(6, 31), _shorten(skill.get("text", ""), 34), HORIZONTAL_ALIGNMENT_LEFT, 136, 8, color)
 	if overdrive_time > 0.0:
 		draw_string(font, Vector2(12, 78), "OVERDRIVE %.1fs" % overdrive_time, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.5, 0.3))
 

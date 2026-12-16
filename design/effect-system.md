@@ -1,12 +1,12 @@
 # Effect building blocks
 
-With 750+ collectibles, nothing gets its own custom code. Every weapon, card, module and armor
+With 750+ collectibles, nothing gets its own custom code. Every weapon, Skill, module and armor
 perk is written as a combination of these blocks, so the game only needs to know how to run each
 block once. Example: **Flask Toss** = `lob(3 ahead)` + `delay(0.35s)` + `damage(40)`.
 
 Content rows write effects like this: `block(params) + block(params)`.
 `[done]` = already works in the prototype. The game now reads these from the CSVs; the current list
-of built blocks (and which cards wait on which block) is in `pipeline-status.md`.
+of built blocks (and which Skills wait on which block) is in `pipeline-status.md`.
 
 ## 1. Where it hits (shape)
 | Block | Meaning |
@@ -58,18 +58,18 @@ of built blocks (and which cards wait on which block) is in `pipeline-status.md`
 | `dash(n)` | Move Eli several panels at once (breaks the 1-panel rule on purpose) |
 | `swap` | Trade places with the target |
 
-## 6. Card economy
+## 6. Skill economy
 | Block | Meaning |
 |---|---|
-| `cooldown_reduce(slot or all, s)` | Speed up card slots |
-| `redraw` | Replace a card in hand |
-| `copy_last_card` | Replay the last card |
+| `cooldown_reduce(slot or all, s)` | Speed up Skill slots |
+| `redraw` | Replace a Skill in hand |
+| `copy_last_skill` | Replay the last Skill |
 
 ## 7. Triggers (modules, perks, legendaries)
 | Block | Meaning |
 |---|---|
 | `on_hit` [done] | When one of Eli's attacks lands |
-| `on_kill`, `on_hurt`, `on_card_played`, `on_move` | Other events |
+| `on_kill`, `on_hurt`, `on_skill_played`, `on_move` | Other events |
 | `every(s)` | On a timer |
 | `while(condition)` | e.g. while HP below 30%, while standing on neutral ground |
 
@@ -95,9 +95,9 @@ of built blocks (and which cards wait on which block) is in `pipeline-status.md`
 ## Approved mechanics (decided)
 | Block | Meaning |
 |---|---|
-| `charges(n)` | The card can be played n times before its cooldown starts (potion-style) |
+| `charges(n)` | The Skill can be played n times before its cooldown starts (potion-style) |
 | `summon(drone, stats)` | Summons a drone helper on Eli's side. Drones do **not** boost each other (decided); drone-boosting gear (e.g. an amulet) can add that later |
-| `overdrive(s)` | Overdrive state for s seconds: cards Eli plays during the window have their cooldown halved (slots already recharging are unaffected). Used by Redline |
+| `overdrive(s)` | Overdrive state for s seconds: Skills Eli plays during the window have their cooldown halved (slots already recharging are unaffected). Used by Redline |
 
 Hand-slot adjacency was **rejected**.
 
@@ -106,30 +106,30 @@ Agents add new block ideas here, with the item that needs them. Mitch decides wh
 
 | Block | Meaning | Needed by |
 |---|---|---|
-| `steal_panels(panels, s)` | Like `steal_columns`, but single panels: the claimed enemy panel becomes **neutral** for s seconds | Claim Stake (card) |
-| `break(panels, s)` duration | Gives `break` an optional duration so panels repair after s seconds | Stage Break (card) |
-| `rider(weapon:<melee/ranged/any>, next n hits OR s seconds): payload` | Eli's weapon attacks of that type add the payload, for the next n hits or for s seconds. One block covers "next 3 melee hits apply Bleed" and "ranged attacks pierce for 4s" | Whetstone, Tracer Rounds, Heavy Grip, Hexed Rounds, Guard Stance (cards) |
-| `if_loadout(tech/magic >= n): payload` | Payload only happens if Eli has at least n items with that label equipped (armor, module, weapons; max 8) | Arc Conduit (card) |
-| `per_loadout(tech/magic): payload` | Payload happens once per equipped item with that label (e.g. heal 6 per magic item) | Leyline Tap (card) |
+| `steal_panels(panels, s)` | Like `steal_columns`, but single panels: the claimed enemy panel becomes **neutral** for s seconds | Claim Stake (Skill) |
+| `break(panels, s)` duration | Gives `break` an optional duration so panels repair after s seconds | Stage Break (Skill) |
+| `rider(weapon:<melee/ranged/any>, next n hits OR s seconds): payload` | Eli's weapon attacks of that type add the payload, for the next n hits or for s seconds. One block covers "next 3 melee hits apply Bleed" and "ranged attacks pierce for 4s" | Whetstone, Tracer Rounds, Heavy Grip, Hexed Rounds, Guard Stance (Skills) |
+| `if_loadout(tech/magic >= n): payload` | Payload only happens if Eli has at least n items with that label equipped (armor, module, weapons; max 8) | Arc Conduit (Skill) |
+| `per_loadout(tech/magic): payload` | Payload happens once per equipped item with that label (e.g. heal 6 per magic item) | Leyline Tap (Skill) |
 | `chance(pct): payload` | Payload happens only pct% of the time. Mostly for weapons, so status procs stay light | Ember Wand (weapon) |
 | `ignore_shield` | This hit's damage skips the target's shield and goes straight to HP | Mono Edge (weapon) |
 | `pierce(n)` on `hitscan_row` | Lets a hitscan shot continue through n extra targets (like `projectile`'s pierce) | Needle Rifle (weapon) |
-| `if_range(n): payload` | Payload only applies to targets hit on the nth panel of the attack (its max range) | Harpoon Pike (card) |
-| `spawn(at)` | The attack starts from a set panel (e.g. 1 ahead of Eli) instead of from Eli | Hush Sigil, Vine Wave (cards) |
-| `damage(n, once per enemy)` | A piercing/traveling attack hits each enemy at most once per cast | Hush Sigil, Vine Wave (cards) |
-| `projectile(..., path: wave, accel)` | Projectile options: `path: wave` weaves up and down the rows in a sine wave as it travels forward; `accel` makes it speed up as it goes | Hush Sigil, Vine Wave (cards) |
-| `trail(max_panels, linger)` | A traveling attack leaves a damaging trail behind it; at most max_panels are active, the oldest segment fades first. Each enemy is hit once per cast | Vine Wave (card) |
-| `copy_last_card(filter)` | Optional filter for `copy_last_card` (e.g. `common only`): replays the most recent card that matches | Echo Chip (card) |
-| Mark rule: direct hits only (decided, global) | `status:mark` is only triggered and consumed by direct hits (weapons, card hits), never by damage-over-time ticks (Burn, Poison, Bleed, Radiation) | All Mark sources (e.g. Target Paint) |
-| `buff(card_refill_rate, mult, s, already_recharging)` | Card slots that are already recharging when this is played refill mult times faster for s seconds; cards played during the window don't benefit (that's `overdrive`'s job) | Overclock (card) |
+| `if_range(n): payload` | Payload only applies to targets hit on the nth panel of the attack (its max range) | Harpoon Pike (Skill) |
+| `spawn(at)` | The attack starts from a set panel (e.g. 1 ahead of Eli) instead of from Eli | Hush Sigil, Vine Wave (Skills) |
+| `damage(n, once per enemy)` | A piercing/traveling attack hits each enemy at most once per cast | Hush Sigil, Vine Wave (Skills) |
+| `projectile(..., path: wave, accel)` | Projectile options: `path: wave` weaves up and down the rows in a sine wave as it travels forward; `accel` makes it speed up as it goes | Hush Sigil, Vine Wave (Skills) |
+| `trail(max_panels, linger)` | A traveling attack leaves a damaging trail behind it; at most max_panels are active, the oldest segment fades first. Each enemy is hit once per cast | Vine Wave (Skill) |
+| `copy_last_skill(filter)` | Optional filter for `copy_last_skill` (e.g. `common only`): replays the most recent Skill that matches | Echo Chip (Skill) |
+| Mark rule: direct hits only (decided, global) | `status:mark` is only triggered and consumed by direct hits (weapons, Skill hits), never by damage-over-time ticks (Burn, Poison, Bleed, Radiation) | All Mark sources (e.g. Target Paint) |
+| `buff(skill_refill_rate, mult, s, already_recharging)` | Skill slots that are already recharging when this is played refill mult times faster for s seconds; Skills played during the window don't benefit (that's `overdrive`'s job) | Overclock (Skill) |
 | `windup(s, lock_move)` | A weapon attack waits s seconds before hitting; with `lock_move`, Eli can't move during the windup and swing. Not the Root status, so no control immunity afterwards | Sledge (weapon) |
-| `origin(back_edge)` | The shape is anchored to the far edge (column 7) instead of Eli, and the hit comes from behind the enemies, toward Eli (knockback pushes toward Eli) | Dimensional Rip I-III (cards) |
-| `all_enemies` | Target every enemy on the board | Magnets (card) |
-| Pull rules | `pull(n, own_row)` moves the target only along its own row toward Eli's column, never across rows. `pull` stops at obstacles and broken panels, and at the last column the target may stand on (column ownership). Repeated pulls from one card count as one control effect for the post-control immunity rule | Magnets (card) |
-| `pull_over_time(s, step)` (optional) | A smooth version of `repeat(...) + pull(1, own_row)` that keeps pulling along the target's row toward Eli's current column as he moves | Magnets (card), if Mitch wants it smooth |
-| `lock_on(target)` | Pick a target automatically (e.g. nearest enemy) for the rest of the effect | Battery RAM (card) |
-| `charge_to(target, s)` | Eli dashes to the panel in front of the target, may stand on enemy-side panels for s seconds (ignores column ownership), then returns to his starting panel (or the nearest free panel on his side) | Battery RAM (card) |
-| `channel(s): payload` | Eli stays in place doing the payload for s seconds (he can still play cards); ends early if the target dies | Battery RAM (card) |
+| `origin(back_edge)` | The shape is anchored to the far edge (column 7) instead of Eli, and the hit comes from behind the enemies, toward Eli (knockback pushes toward Eli) | Dimensional Rip I-III (Skills) |
+| `all_enemies` | Target every enemy on the board | Magnets (Skill) |
+| Pull rules | `pull(n, own_row)` moves the target only along its own row toward Eli's column, never across rows. `pull` stops at obstacles and broken panels, and at the last column the target may stand on (column ownership). Repeated pulls from one Skill count as one control effect for the post-control immunity rule | Magnets (Skill) |
+| `pull_over_time(s, step)` (optional) | A smooth version of `repeat(...) + pull(1, own_row)` that keeps pulling along the target's row toward Eli's current column as he moves | Magnets (Skill), if Mitch wants it smooth |
+| `lock_on(target)` | Pick a target automatically (e.g. nearest enemy) for the rest of the effect | Battery RAM (Skill) |
+| `charge_to(target, s)` | Eli dashes to the panel in front of the target, may stand on enemy-side panels for s seconds (ignores column ownership), then returns to his starting panel (or the nearest free panel on his side) | Battery RAM (Skill) |
+| `channel(s): payload` | Eli stays in place doing the payload for s seconds (he can still play Skills); ends early if the target dies | Battery RAM (Skill) |
 | Enemy movement patterns | A small reusable set so enemies stay data: `teleport_random`, `step(diagonals yes/no)`, `hop(1-2)`, `loop(path)`, `rail(column)`, `track_row(eli or ally)`, `burrow(prefer: neutral)`, `drift_diagonal`; each with an interval range and a tell time | All 20 enemy ideas (enemies.csv), Repossessor, Facsimile (bosses) |
 | Targeting by `at=`: `at=eli`, `at=crystal`, `ally_lowest_hp` | Lets an enemy aim a shape/area/column at Eli's current panel, a mystery crystal, or its weakest ally (`area(radius, at)` already has `at`; extend it to `shape`, `column` and `lob`) | Stamper, Gantry, Chiller, Isotope Hauler, Gloam, Lullmoth, Glintcrow, Aegis Warden, Repossessor, Facsimile |
 | `panels(type)` | Every panel of a terrain type, e.g. all Charged panels. Boss extension: also accept an owner, `panels(neutral)` / `panels(eli)` / `panels(enemy)`, meaning every panel that side owns right now (claimed and foreclosed panels included) | Sparkplug (enemy); `panels(neutral)`: Repossessor (Neutral Purge) |

@@ -12,7 +12,7 @@ var color := Color(1, 0.5, 0.3)
 var rows: Array = []         # rows it covers; empty = just the row it starts in
 var pierce := false          # true = keeps going after hitting someone
 var misses := false          # true = the shooter was Blind: it hits nobody
-## Optional: what happens to whoever it touches. Card and weapon shots use this
+## Optional: what happens to whoever it touches. Skill and weapon shots use this
 ## to run the rest of their effect (damage, statuses...) on the target.
 ## If it's empty, the shot just deals `damage`.
 var on_hit: Callable = Callable()

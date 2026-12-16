@@ -25,7 +25,7 @@ const STATUS_LABELS := {
 	"sleep": "ZZZ", "freeze": "ICE", "mark": "MARK", "armor_break": "ABRK",
 	"grievous": "GRV", "stealth": "STLH", "unstoppable": "UNST",
 }
-## Mitch's rule: Sleep never lasts longer than this many seconds, whatever the card says.
+## Mitch's rule: Sleep never lasts longer than this many seconds, whatever the Skill says.
 const SLEEP_MAX_TIME := 2.0
 
 var battle = null            # the battle.gd node running this fight (set in setup)
@@ -99,7 +99,7 @@ func can_attack() -> bool:
 	return not (has_status("stun") or has_status("sleep") or has_status("disarm"))
 
 
-func can_play_cards() -> bool:
+func can_play_skills() -> bool:
 	return not (has_status("stun") or has_status("sleep") or has_status("silence"))
 
 
@@ -129,7 +129,7 @@ func count_affinity(_affinity: String) -> int:
 
 # ---------------------------------------------------------------- taking hits
 
-## A direct hit (weapon, card, slam). kind describes the attack ("ground" for
+## A direct hit (weapon, Skill, slam). kind describes the attack ("ground" for
 ## waves and shots along the floor, "melee" for melee weapons), so armor can
 ## reduce some kinds of damage and melee hits can shatter Freeze.
 ## Damage over time (burn, poison...) uses lose_hp() instead, so it never

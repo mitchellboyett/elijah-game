@@ -14,14 +14,14 @@ These are the only statuses content may use. New ones need Mitch's OK.
 
 | Type | Status | How it works on the 8x4 board | Building block |
 |---|---|---|---|
-| Movement | Root | Can't move; can still attack and play cards | `status:root(s)` |
+| Movement | Root | Can't move; can still attack and play Skills | `status:root(s)` |
 | Movement | Slow | Waits longer between panel moves | `status:slow(pct, s)` |
 | Movement | Ground | Can't dash or teleport | `status:ground(s)` |
 | Movement | Knockback | Pushed back 1+ panels; bonus damage if it slams into something | `knockback(n, slam_dmg)` |
 | Movement | Pull | Dragged 1+ panels toward the attacker | `pull(n)` |
-| Actions | Stun | Can't move, attack or play cards | `status:stun(s)` |
-| Actions | Disarm | No weapon attacks; can still move and play cards | `status:disarm(s)` |
-| Actions | Silence | Can't play cards; weapons still work. Enemies don't use cards (unless one is designed to), so Silence mostly targets Eli; use Disarm on enemies | `status:silence(s)` |
+| Actions | Stun | Can't move, attack or play Skills | `status:stun(s)` |
+| Actions | Disarm | No weapon attacks; can still move and play Skills | `status:disarm(s)` |
+| Actions | Silence | Can't play Skills; weapons still work. Enemies don't use Skills (unless one is designed to), so Silence mostly targets Eli; use Disarm on enemies | `status:silence(s)` |
 | Actions | Blind | Ranged shots miss; melee still lands | `status:blind(s)` |
 | Actions | Cripple | Weapons attack more slowly | `status:cripple(pct, s)` |
 | Actions | Sleep | Fully disabled until hit (max 2s, decided); the waking hit deals bonus damage | `status:sleep(s, wake_bonus)` |

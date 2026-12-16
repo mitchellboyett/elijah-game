@@ -1,8 +1,8 @@
 class_name EffectRunner
 extends Node
 ## Runs parsed effects (see effect_parser.gd) using the building blocks from
-## design/effect-system.md. Every card and weapon goes through here, so a new
-## card that only uses built blocks needs no new code at all.
+## design/effect-system.md. Every Skill and weapon goes through here, so a new
+## Skill that only uses built blocks needs no new code at all.
 ##
 ## How a chain runs: steps go left to right and share a "context" (Ctx below):
 ##   1. SHAPE steps pick panels (or fighters): hitscan_row, tiles_ahead, shape,
@@ -15,7 +15,7 @@ extends Node
 ##      heal, shield, status:..., knockback, pull... The first payload after a
 ##      shape (or after a delay) looks up who is standing there; later payloads
 ##      in the same chain hit the same fighters, even if one moved them.
-##   4. BOARD and CARD steps act on panels or the hand: crack, break, terrain,
+##   4. BOARD and SKILL steps act on panels or the hand: crack, break, terrain,
 ##      steal_columns, steal_panels, redraw, overdrive...
 ## If a chain has no shape before a payload, the payload targets Eli himself
 ## ("heal(40)" heals Eli). Damage and harmful statuses never hit Eli that way.
@@ -35,8 +35,8 @@ const OTHER_BLOCKS := [
 	"steal_columns", "steal_panels", "crack", "break", "terrain",
 	# movement
 	"dash",
-	# card economy
-	"redraw", "charges", "overdrive", "buff", "copy_last_card",
+	# Skill economy
+	"redraw", "charges", "overdrive", "buff", "copy_last_skill",
 	# conditions, wrappers and modifiers
 	"chance", "if_loadout", "per_loadout", "if_range", "pierce", "ignore_shield",
 	"origin", "charged",
@@ -82,9 +82,9 @@ var battle = null   # the battle.gd node (set by the battle when it creates us)
 
 ## Everything a chain needs to remember while it runs.
 class Ctx:
-	var caster: Fighter = null       # who used the card or weapon (Eli)
+	var caster: Fighter = null       # who used the Skill or weapon (Eli)
 	var color: Color = Color.WHITE   # colour for flashes and beams
-	var slot: int = -1               # hand slot the card came from (-1 = weapon)
+	var slot: int = -1               # hand slot the Skill came from (-1 = weapon)
 	var cells: Array = []            # panels the current shape covers
 	var targets: Array = []          # fighters the payloads will affect
 	var targets_ready: bool = false  # false = look up who stands on `cells` when needed
@@ -118,10 +118,10 @@ class Ctx:
 
 # ---------------------------------------------------------------- starting effects
 
-## Plays a card: every section starts now, each from Eli.
-func run_card(card: Dictionary, caster: Fighter, slot: int) -> void:
-	for section in card.get("sections", []):
-		run_chain(section, _new_ctx(caster, card.get("color", Color.WHITE), slot))
+## Plays a Skill: every section starts now, each from Eli.
+func run_skill(skill: Dictionary, caster: Fighter, slot: int) -> void:
+	for section in skill.get("sections", []):
+		run_chain(section, _new_ctx(caster, skill.get("color", Color.WHITE), slot))
 
 
 ## Fires a weapon. charged = the held-then-released attack.
@@ -263,18 +263,18 @@ func run_chain(steps: Array, ctx: Ctx, start: int = 0) -> void:
 			"dash":
 				_dash(int(EffectParser.arg_num(step, 0, 1.0)), ctx)
 
-			# ---- card economy
+			# ---- Skill economy
 			"redraw":
 				battle.redraw_hand(int(EffectParser.arg_num(step, 0, 1.0)))
 			"charges":
-				pass   # read by the battle when the card is drawn (see Content)
+				pass   # read by the battle when the Skill is drawn (see Content)
 			"overdrive":
 				battle.start_overdrive(EffectParser.arg_num(step, 0, 4.0))
 			"buff":
-				# Only buff(card_refill_rate, mult, s, already_recharging) is built.
+				# Only buff(skill_refill_rate, mult, s, already_recharging) is built.
 				battle.boost_recharging_slots(EffectParser.arg_num(step, 1, 2.0), EffectParser.arg_num(step, 2, 4.0), ctx.slot)
-			"copy_last_card":
-				_copy_last_card(step, ctx)
+			"copy_last_skill":
+				_copy_last_skill(step, ctx)
 
 			# ---- conditions and wrappers (they wrap the rest of the section)
 			"chance":
@@ -714,16 +714,16 @@ func _dash(distance: int, ctx: Ctx) -> void:
 			break
 
 
-func _copy_last_card(step: Dictionary, ctx: Ctx) -> void:
-	# "copy_last_card(common only)" -> only cards of that rarity count.
+func _copy_last_skill(step: Dictionary, ctx: Ctx) -> void:
+	# "copy_last_skill(common only)" -> only Skills of that rarity count.
 	var words := EffectParser.arg_text(step, 0).split(" ", false)
 	var rarity: String = words[0] if words.size() > 0 else ""
-	var card: Dictionary = battle.find_recent_card(rarity)
-	if card.is_empty():
+	var skill: Dictionary = battle.find_recent_skill(rarity)
+	if skill.is_empty():
 		_say(ctx, "nothing to copy")
 		return
-	_say(ctx, card["name"])
-	run_card(card, ctx.caster, ctx.slot)
+	_say(ctx, skill["name"])
+	run_skill(skill, ctx.caster, ctx.slot)
 
 
 # ---------------------------------------------------------------- delivery and wrappers
@@ -858,8 +858,8 @@ static func _check_args(step: Dictionary) -> String:
 			if step.get("args", []).size() > 1:
 				return "damage option '%s' not built yet" % EffectParser.arg_text(step, 1)
 		"buff":
-			if EffectParser.arg_text(step, 0) != "card_refill_rate":
-				return "buff(%s) not built yet (only card_refill_rate)" % EffectParser.arg_text(step, 0)
+			if EffectParser.arg_text(step, 0) != "skill_refill_rate":
+				return "buff(%s) not built yet (only skill_refill_rate)" % EffectParser.arg_text(step, 0)
 		"terrain":
 			var kind := EffectParser.arg_text(step, 0)
 			if not BUILT_TERRAIN.has(kind):

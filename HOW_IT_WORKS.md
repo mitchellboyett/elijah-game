@@ -12,10 +12,19 @@ Press **F5** in Godot (or the ▶ Play button) to run it.
 | Restart | R | Start |
 
 ## The big idea: content is data
-Cards (shown as **Skills** in the game) and weapons are no longer written in code. They're
-rows in the spreadsheets in `design/content/`. When the game starts it:
+**Skills** (the moves Eli plays from his hand of 3) and weapons are no longer written in code. They're
+rows in the spreadsheets in `design/content/`.
 
-1. **Loads** `cards.csv` and `weapons.csv` (`scripts/content.gd`). Only rows whose `status` is
+> **A word about names.** "Card" is the umbrella word for *every* collectible: Skills, weapons,
+> armor and modules are all Cards. So the code says "Skill" whenever it means the battle ones.
+> The Skill files used to be called `cards.csv` / `cards.gd`; they were renamed to `skills.csv` /
+> `skills.gd`, and names inside the code followed (for example `take_card` became `take_skill`,
+> `run_card` became `run_skill`, and the effect blocks `copy_last_card` / `card_refill_rate`
+> became `copy_last_skill` / `skill_refill_rate`) so the two ideas don't get mixed up.
+
+When the game starts it:
+
+1. **Loads** `skills.csv` and `weapons.csv` (`scripts/content.gd`). Only rows whose `status` is
    `approved` or `implemented` are loaded; `idea` rows are ignored.
 2. **Parses** each row's `effects` text into a list of steps (`scripts/effect_parser.gd`).
    `lob(3 ahead) + delay(0.35) + damage(40)` becomes three steps: lob, delay, damage.
@@ -25,8 +34,8 @@ rows in the spreadsheets in `design/content/`. When the game starts it:
    block it's waiting for, and it's left out of the deck.
 4. **Runs** the steps when Eli attacks or plays a Skill (`scripts/effect_runner.gd`).
 
-So a new card that only uses built blocks is just a new row: no code. The list of what's built
-and what each unsupported card is waiting for is in `design/pipeline-status.md`.
+So a new Skill that only uses built blocks is just a new row: no code. The list of what's built
+and what each unsupported Skill is waiting for is in `design/pipeline-status.md`.
 
 ### How the effects text is read
 - `a + b + c`: steps, run left to right.
@@ -39,7 +48,7 @@ and what each unsupported card is waiting for is in `design/pipeline-status.md`.
 - `projectile(fast, 0)` fires a shot; the steps after it happen to whoever the shot touches.
 - `wrapper: a + b`: a block followed by `:` wraps everything after it, e.g.
   `chance(20%): status:burn(2 / 0.5s / 2s)` or `repeat(5 x 0.08s): hitscan_row + damage(8)`.
-- `a; b`: separate parts that both start when the card is played (`; then` is fine too).
+- `a; b`: separate parts that both start when the Skill is played (`; then` is fine too).
   Weapons use `; charged(1s): ...` for what a held-then-released shot does.
 - No shape at all (`heal(40)`) means "Eli himself". Damage never hits Eli that way.
 
@@ -48,7 +57,7 @@ and what each unsupported card is waiting for is in `design/pipeline-status.md`.
 |---|---|
 | `scenes/main.tscn` | The scene Godot opens. It holds one node that runs `battle.gd`. |
 | `scripts/battle.gd` | The referee: draws the board and HUD, spawns Eli and the enemy, runs the Skill hand, and owns the board (column/panel ownership, cracked and broken panels, terrain). |
-| `scripts/content.gd` | Reads the CSV sheets in `design/content/` and prepares cards and weapons. |
+| `scripts/content.gd` | Reads the CSV sheets in `design/content/` and prepares Skills and weapons. |
 | `scripts/effect_parser.gd` | Turns `effects` text into steps. Knows the grammar, not what blocks mean. |
 | `scripts/effect_runner.gd` | Runs the steps: every building block lives here, once. Also checks which blocks are built. |
 | `scripts/grid.gd` | Board numbers (8x4, who may stand where) and helpers to turn a panel into a screen position. |
@@ -56,7 +65,7 @@ and what each unsupported card is waiting for is in `design/pipeline-status.md`.
 | `scripts/player.gd` | Eli: one panel per press, his loadout, and the buttons for weapons and Skills. |
 | `scripts/enemy.gd` | "Clunk", the test enemy: random hops on its own side, then a slow 2-row sweep every 3 moves. |
 | `scripts/shot.gd` | A projectile that travels down one or more rows. |
-| `scripts/cards.gd` | Card helpers and the **test deck** setting. |
+| `scripts/skills.gd` | Skill helpers (the `Skills` class) and the **test deck** setting. |
 | `scripts/weapons.gd` | Weapon helpers and the starter weapon ids. |
 | `scripts/modules.gd` | Modules, e.g. the Fire Module that makes every attack burn (not moved to the CSV yet). |
 | `scripts/armor.gd` | Armor pieces: bonus HP plus one perk each (not moved to the CSV yet). |
@@ -65,10 +74,10 @@ and what each unsupported card is waiting for is in `design/pipeline-status.md`.
 | `tools/generate_scenes.py` | Python script that builds `scenes.csv` and checks it against the rules. Not part of the game (`tools/.gdignore` tells Godot to skip the folder). |
 
 ## Easy things to tweak
-- **Any card or weapon number** (damage, cooldown, range, status length): edit its row in
-  `design/content/cards.csv` or `weapons.csv`, save, press F5. No code.
-- **Which Skills are in the test deck:** `TEST_DECK` at the top of `scripts/cards.gd`. Empty = one copy of
-  every supported card (so you can try them all). Or list ids, e.g. `["hook_chain", "hook_chain", "redline"]`.
+- **Any Skill or weapon number** (damage, cooldown, range, status length): edit its row in
+  `design/content/skills.csv` or `weapons.csv`, save, press F5. No code.
+- **Which Skills are in the test deck:** `TEST_DECK` at the top of `scripts/skills.gd`. Empty = one copy of
+  every supported Skill (so you can try them all). Or list ids, e.g. `["hook_chain", "hook_chain", "redline"]`.
 - **Eli's weapons, module, armor:** the `# ---- Loadout ----` lines at the top of `scripts/player.gd`.
   Weapon ids are the `id` column of `weapons.csv` (ranged ids go in `ranged_weapon`, melee in `melee_weapon`).
   Equipping tech gear changes Arc Conduit; magic gear changes Leyline Tap.
@@ -118,9 +127,9 @@ They live in `design/content/scenes.csv` (status `idea` until Mitch approves the
   are typed into `START_COLUMNS` at the top of the script: update both if an enemy's columns change.
 
 ## Placeholder decisions (change any time)
-- Skills are real-time: after you play one, its slot refills once that card's cooldown runs out.
+- Skills are real-time: after you play one, its slot refills once that Skill's cooldown runs out.
 - Both weapons share one attack timer, so only one can attack at a time.
-- Card colours come from the card's family (magic, tech, human, neutral) until cards get a colour column.
+- Skill colours come from the Skill's family (magic, tech, human, neutral) until Skills get a colour column.
 - Several numbers the design docs don't pin down yet are placeholders (see `design/pipeline-status.md`).
 - Everything is drawn with rectangles until there's art.
 

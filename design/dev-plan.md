@@ -3,12 +3,12 @@
 ## Phases
 | # | Phase | What "done" looks like |
 |---|---|---|
-| 1 | **Combat core** (done) | 8x4 board, movement, buster + longsword, cards with cooldowns, Fire Module, armor, Area Steal, test Clunk |
-| 2 | **Data pipeline** | Content loads from `design/content/*.csv`; cards/items run on the effect building blocks; no hard-coded items |
+| 1 | **Combat core** (done) | 8x4 board, movement, buster + longsword, Skills with cooldowns, Fire Module, armor, Area Steal, test Clunk |
+| 2 | **Data pipeline** | Content loads from `design/content/*.csv`; Skills/items run on the effect building blocks; no hard-coded items |
 | 3 | **Loadout screen** | Pick 5 armor pieces, a ranged + a melee weapon, a module and a deck; customize Eli |
 | 4 | **Run loop** | Pick difficulty; 10/15/20 rounds (Easy/Normal/Hard); mini boss halfway (Hard: 2), final boss last; random boards from a pool; 10% heal between rounds on Easy/Normal; rewards between rounds, win/lose, board effects |
 | 5 | **Enemy roster** | 25 Clunks, 25 Amalgamites, 12 mini bosses, 9 final bosses |
-| 6 | **Content fill** | 275 armor, 180 weapons, 80 modules, 200-250 cards |
+| 6 | **Content fill** | 275 armor, 180 weapons, 80 modules, 200-250 Skills |
 | 7 | **Progression and balance** | Unlocks between runs, drop rates, tuning |
 | 8 | **Art and audio** | Sprites, effects, music and SFX |
 
@@ -23,7 +23,7 @@ it's mostly plumbing, and testing it is quick when you're back.
 1. Answer the open questions on the whiteboard (loadout rules, drops, unlocks, stages).
 2. Lock the effect building blocks with `content-designer` (`design/effect-system.md`).
 3. Names and lore pass with `lore-writer`: faction names, game title, tone.
-4. First content batch: 30 cards and one weapon family's commons.
+4. First content batch: 30 Skills and one weapon family's commons.
 
 ### Week 2: enemies and runs
 1. `encounter-designer`: 10 Clunks, 10 Amalgamites, 1 mini boss and 1 final boss per difficulty.
@@ -39,7 +39,7 @@ Talk to me normally, and name an agent when you want a specialist. For example:
 - "Use content-designer to draft 15 common magic weapons, mostly ranged."
 - "Use encounter-designer for 3 Amalgamites that punish standing still."
 - "Use lore-writer to give me 10 faction name options for the magic faction."
-- "Use balance-analyst to check the cards we have so far."
-- "Show me the rare cards so far" / "Approve rows 4, 7 and 9 of the cards."
+- "Use balance-analyst to check the Skills we have so far."
+- "Show me the rare Skills so far" / "Approve rows 4, 7 and 9 of the Skills."
 
 Everything they produce lands in `design/` in the repo, and I'll keep the whiteboard in step.

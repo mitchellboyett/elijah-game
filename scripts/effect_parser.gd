@@ -2,7 +2,7 @@ class_name EffectParser
 extends RefCounted
 ## Turns the text in a content row's `effects` column into data the game can run.
 ##
-## Example input (from cards.csv):
+## Example input (from skills.csv):
 ##     hitscan_row + damage(25) + if_loadout(tech>=4): status:stun(0.75s)
 ## Output: a list of SECTIONS. Each section is a list of STEPS (Dictionaries):
 ##     [ [ {block = "hitscan_row", args = []},
@@ -12,7 +12,7 @@ extends RefCounted
 ##
 ## The grammar (kept small on purpose):
 ##   a + b + c        Steps, run left to right.
-##   a; b             Separate SECTIONS. All sections start when the card is played
+##   a; b             Separate SECTIONS. All sections start when the Skill is played
 ##                    (a leading "then" is allowed and ignored: "a; then b").
 ##   wrapper: a + b   A block followed by ":" wraps EVERYTHING after it in the same
 ##                    section (repeat, chance, if_range, if_loadout, per_loadout,
